@@ -1,0 +1,57 @@
+esphome:
+  name: hvac-monitor
+
+esp8266:
+  board: d1_mini
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "gboXOOd9k6ryLjaSN4WPwvwRoBf6JMNpiLygKohTMbU="
+
+ota:
+  password: "875c2c3276b9c1fa9d1eae6702ab3eac"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Hvac-Monitor Fallback Hotspot"
+    password: "lcg13ubtBMvA"
+
+captive_portal:
+
+# 1wire DS18b20
+# https://esphome.io/components/sensor/dallas.html
+dallas:
+  - pin: D3
+
+# Individual sensors
+sensor:
+ - platform: dallas
+   address: 0xf83c01e076046728
+   name: "hvac_air_in"
+ - platform: dallas
+   address: 0x823c01e076087728
+   name: "hvac_air_out"
+
+
+# MQ-7 Combustable Gas Sensor
+# https://github.com/esphome/feature-requests/issues/159
+  # - platform: ads1115
+  #   multiplexer: 'A1_GND'
+  #   gain: 6.144
+  #   name: "MQ-7 (raw)"
+  #   id: mq7
+
+  # - platform: template
+  #   name: "MQ-7"
+  #   lambda: |-
+  #     return (id(mq7).state*1024/5); // WITHOUT PROPER CALIBRATION YOU WILL NOT GET SERIOUS RESULTS
+  #   unit_of_measurement: ppm (ONLY IF CALIBRATED!)
+  #   icon: 'mdi:fire'

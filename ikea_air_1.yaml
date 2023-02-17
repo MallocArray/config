@@ -1,0 +1,88 @@
+esphome:
+  name: ikea-air-1
+  platform: ESP8266
+  board: d1_mini
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: 192.168.2.226
+    gateway: 192.168.2.1
+    subnet: 255.255.255.0
+    dns1: 192.168.2.1
+    dns2: 4.2.2.2
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Ikea Air 1 Fallback Hotspot"
+    password: "C0b2I1xlha25"
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+
+ota:
+
+# https://style.oversubstance.net/2021/08/diy-use-an-ikea-vindriktning-air-quality-sensor-in-home-assistant-with-esphome/
+# https://community.home-assistant.io/t/ikea-vindriktning-air-quality-sensor/324599/12
+# https://github.com/Hypfer/esp8266-vindriktning-particle-sensor
+# https://hackaday.io/project/181195-ikea-vindriktning-pcb
+# https://domo.rem81.com/ha-mesure-de-la-qualite-de-lair-co2-et-pm2-5/
+# https://community.home-assistant.io/t/ikea-fornuftig-in-home-assistant/318341/40
+# https://blakadder.com/vindriktning-tasmota/
+
+uart:
+  rx_pin: D3
+  baud_rate: 9600
+
+i2c:
+  sda: D2
+  scl: D1
+
+
+sensor:
+  - platform: pm1006
+    # https://esphome.io/components/sensor/pm1006.html
+    pm_2_5:
+      name: "Particulate Matter 2.5µm Concentration"
+      id: ikea_1_pm2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 7
+            send_every: 7
+            send_first_at: 7
+
+
+  - platform: sgp30
+  # https://esphome.io/components/sensor/sgp30.html
+    # baseline:
+    #   eco2_baseline: 0x91A5
+    #   tvoc_baseline: 0x98D3
+    eco2:
+      name: "eCO2"
+      id: eco2
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 30
+            send_every: 30
+            send_first_at: 30
+    tvoc:
+      name: "TVOC"
+      id: tvoc
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 30
+            send_every: 30
+            send_first_at: 30
+    update_interval: 1s
+
+  - platform: uptime
+    name: Uptime Sensor
+    id: ikea_air_uptime
