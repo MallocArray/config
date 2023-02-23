@@ -25,6 +25,7 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  output_power: 15  # https://github.com/esphome/issues/issues/3944
   manual_ip:
     static_ip: 192.168.2.140
     gateway: 192.168.2.1
@@ -59,6 +60,7 @@ i2c:
   scl: D1
   # frequency: 100kHz
   # scan: false
+  setup_priority: -100  # Attempt to fix the wifi 'auth expired' message https://github.com/esphome/issues/issues/3782
 
 sensor:
   - platform: pmsx003
@@ -167,10 +169,27 @@ font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
     # https://www.dafont.com/liberation-sans.font
-  - file: './fonts/liberation_sans/LiberationSans-Regular.ttf'
-    id: font1
-    size: 21
-
+  # - file: './fonts/liberation_sans/LiberationSans-Regular.ttf'
+  #   id: font1
+  #   size: 21
+  - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+    id: opensans_14
+    size: 14
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_16
+  #   size: 16
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_18
+  #   size: 18
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_20
+  #   size: 20
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_22
+  #   size: 22
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_24
+  #   size: 24
 
 display:
   # https://esphome.io/components/display/ssd1306.html
@@ -179,11 +198,54 @@ display:
     id: oled_display
     reset_pin: D0
     address: 0x3C
-    # update_interval: 2s
-    lambda: |-
-      it.printf(0, 00, id(font1), "PM2.5: %.0fppm", id(pm2).state);
-      it.printf(0, 21, id(font1), "CO2: %.0fppm", id(eco2).state );
-      it.printf(0, 42, id(font1), "TVOC: %.0fppb", id(tvoc).state);
+    update_interval: 2s
+    setup_priority: -100  # Attempt to fix the wifi 'auth expired' message https://github.com/esphome/issues/issues/3782
+    pages:
+      - id: page1
+        lambda: |-
+          it.printf(0, 30, id(opensans_14), "CO2: %.0f ppm", id(eco2).state);
+          it.printf(0, 47, id(opensans_14), "PM: %.0f ug/m3", id(pm2).state);
+      # - id: page2
+      #   # Blank page so that the button can be used to turn off the display at night. How can I do this based on time of day?
+      #   lambda: |-
+      #     it.printf(0, 0, id(opensans_22), " ");
+      - id: page5
+        lambda: |-
+          it.graph(0, 0, id(single_co2_graph));
+          it.printf(0, 47, id(opensans_14), "CO2: %.0f ppm", id(eco2).state);
+      - id: page6
+        lambda: |-
+          it.graph(0, 0, id(multi_pm_graph));
+          it.printf(0, 47, id(opensans_14), "PM: %.0f ug/m3", id(pm2).state);
+
+# Automatically switch to the next page every five seconds. Disabled, we now have a button
+interval:
+ - interval: 5s
+   then:
+     - display.page.show_next: oled_display
+     - component.update: oled_display
+
+graph:
+  - id: single_co2_graph
+    duration: 12h
+    width: 128
+    height: 48
+    y_grid: 100.0
+    x_grid: 60min
+    sensor: eco2
+  - id: multi_pm_graph
+    duration: 12h
+    width: 128
+    height: 48
+    y_grid: 10.0
+    x_grid: 60min
+    traces:
+    - sensor: pm2
+
+    # lambda: |-
+    #   it.printf(0, 00, id(font1), "PM2.5: %.0fppm", id(pm2).state);
+    #   it.printf(0, 21, id(font1), "CO2: %.0fppm", id(eco2).state );
+    #   it.printf(0, 42, id(font1), "TVOC: %.0fppb", id(tvoc).state);
     # it.printf(0, 0, id(font1), "%.1f°C", id(temp).state );
     # it.printf(50, 0, id(font1), "HUM: %.1f%%", id(humid).state );
 
