@@ -32,9 +32,8 @@ wifi:
     static_ip: 192.168.2.225
     gateway: 192.168.2.1
     subnet: 255.255.255.0
-    # dns1: 4.2.2.2
-    # dns1: 192.168.2.1
-    # dns2: 4.2.2.2
+    dns1: 192.168.2.1
+    dns2: 4.2.2.2
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   # Defaults to device name with no password
@@ -130,7 +129,7 @@ sensor:
   - platform: uptime
     name: Uptime Sensor
     id: airgradient_basement_uptime
-    
+
 font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
@@ -189,7 +188,7 @@ interval:
       - display.page.show_next: oled_display
       - component.update: oled_display
 
-  - interval: 60s
+  - interval: 120s
     # Send data to AirGradient API server
     then:
       - http_request.post:
