@@ -2,8 +2,12 @@
 # Instructions: https://esphome.io/guides/getting_started_hassio.html
 esphome:
   name: airgradient-basement
-  platform: ESP8266
+
+esp8266:
   board: d1_mini
+  # framework:
+  #   version: latest
+  #   platform_version: 4.2.0
 
 # Enable logging
 logger:
@@ -51,6 +55,7 @@ uart:
     id: senseair_s8_uart
 
   - rx_pin: D5
+    tx_pin: D6
     baud_rate: 9600
     id: pms5003_uart
 
@@ -63,27 +68,10 @@ sensor:
   - platform: pmsx003
     # https://esphome.io/components/sensor/pmsx003.html
     type: PMSX003
-    pm_1_0:
-      name: "Particulate Matter <1.0µm Concentration"
-      id: pm1
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     pm_2_5:
       name: "Particulate Matter <2.5µm Concentration"
       id: pm2
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
-    pm_10_0:
-      name: "Particulate Matter <10.0µm Concentration"
-      id: pm10
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
+    update_interval: 120s
     uart_id: pms5003_uart
 
 
@@ -93,8 +81,8 @@ sensor:
       name: "SenseAir S8 CO2 Value"
       id: co2
     update_interval: 30s
+    id: senseair_s8
     uart_id: senseair_s8_uart
-    # id: senseair_s8
 
 
   - platform: sht3xd
@@ -188,7 +176,7 @@ interval:
       - display.page.show_next: oled_display
       - component.update: oled_display
 
-  - interval: 120s
+  - interval: 300s
     # Send data to AirGradient API server
     then:
       - http_request.post:
@@ -206,3 +194,15 @@ interval:
             rhum: !lambda return to_string(id(humidity).state);
             # tvoc: !lambda return to_string(id(tvoc).state);
           verify_ssl: false
+
+
+button:
+  # https://github.com/esphome/issues/issues/2444
+  - platform: template
+    name: ${upper_devicename} SenseAir S8 Calibration
+    id: senseair_s8_calibrate_button
+    on_press:
+      then:
+        - senseair.background_calibration: senseair_s8
+        - delay: 70s
+        - senseair.background_calibration_result: senseair_s8

@@ -13,9 +13,9 @@ esphome:
 
 esp8266:
   board: d1_mini
-#  framework:
-#    version: latest
-#     platform_version: 4.2.0
+  # framework:
+  #   version: latest
+  #   platform_version: 4.2.0
 
 
 # Enable logging
@@ -99,27 +99,9 @@ sensor:
   - platform: pmsx003
     # https://esphome.io/components/sensor/pmsx003.html
     type: PMSX003
-    # pm_1_0:
-    #   name: "${upper_devicename} Particulate Matter <1.0µm Concentration"
-    #   id: pm1
-    #   filters:
-    #     - sliding_window_moving_average:
-    #         window_size: 30
-    #         send_every: 30
     pm_2_5:
       name: "${upper_devicename} Particulate Matter <2.5µm Concentration"
       id: pm2
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
-    # pm_10_0:
-    #   name: "${upper_devicename} Particulate Matter <10.0µm Concentration"
-    #   id: pm10
-    #   filters:
-    #     - sliding_window_moving_average:
-    #         window_size: 30
-    #         send_every: 30
     update_interval: 120s
     uart_id: pms5003_uart
 
@@ -313,26 +295,26 @@ display:
       #   # Blank page so that the button can be used to turn off the display at night. How can I do this based on time of day?
       #   lambda: |-
       #     it.printf(0, 0, id(opensans_22), " ");
-      - id: page3
-        lambda: |-
-          it.printf(0, 10, id(opensans_14), "IAQ: %s", id(iaq_accuracy).state.c_str());
-          it.printf(0, 26, id(opensans_14), "%s", id(iaq_classification).state.c_str());
-      - id: page5
-        lambda: |-
-          it.graph(0, 0, id(single_co2_graph));
-          it.printf(0, 47, id(opensans_14), "CO2: %.0f ppm", id(co2).state);
-      - id: page6
-        lambda: |-
-          it.graph(0, 0, id(single_pm_graph));
-          it.printf(0, 47, id(opensans_14), "PM2.5: %.0f ug/m3", id(pm2).state);
-      - id: page7
-        lambda: |-
-          it.graph(0, 0, id(single_temp_graph));
-          it.printf(0, 47, id(opensans_14), "Temp: %.1f F", id(temp).state*9/5+32);
-      - id: page8
-        lambda: |-
-          it.graph(0, 0, id(single_humidity_graph));
-          it.printf(0, 47, id(opensans_14), "Humidity: %.1f%%", id(humidity).state);
+      # - id: page3
+      #   lambda: |-
+      #     it.printf(0, 10, id(opensans_14), "IAQ: %s", id(iaq_accuracy).state.c_str());
+      #     it.printf(0, 26, id(opensans_14), "%s", id(iaq_classification).state.c_str());
+      # - id: page5
+      #   lambda: |-
+      #     it.graph(0, 0, id(single_co2_graph));
+      #     it.printf(0, 47, id(opensans_14), "CO2: %.0f ppm", id(co2).state);
+      # - id: page6
+      #   lambda: |-
+      #     it.graph(0, 0, id(single_pm_graph));
+      #     it.printf(0, 47, id(opensans_14), "PM2.5: %.0f ug/m3", id(pm2).state);
+      # - id: page7
+      #   lambda: |-
+      #     it.graph(0, 0, id(single_temp_graph));
+      #     it.printf(0, 47, id(opensans_14), "Temp: %.1f F", id(temp).state*9/5+32);
+      # - id: page8
+      #   lambda: |-
+      #     it.graph(0, 0, id(single_humidity_graph));
+      #     it.printf(0, 47, id(opensans_14), "Humidity: %.1f%%", id(humidity).state);
 
 # Automatically switch to the next page every five seconds. Disabled, we now have a button
 interval:
@@ -342,35 +324,35 @@ interval:
      - component.update: oled_display
 
 # https://esphome.io/components/display/index.html?#graph-component
-graph:
-  - id: single_co2_graph
-    duration: 6h
-    width: 128
-    height: 48
-    y_grid: 100.0
-    x_grid: 30min
-    sensor: co2
-  - id: single_pm_graph
-    duration: 6h
-    width: 128
-    height: 48
-    y_grid: 10.0
-    x_grid: 30min
-    sensor: pm2
-  - id: single_temp_graph
-    duration: 6h
-    width: 128
-    height: 48
-    y_grid: 10.0
-    x_grid: 30min
-    sensor: temp
-  - id: single_humidity_graph
-    duration: 6h
-    width: 128
-    height: 48
-    y_grid: 10.0
-    x_grid: 30min
-    sensor: humidity
+# graph:
+#   - id: single_co2_graph
+#     duration: 6h
+#     width: 128
+#     height: 48
+#     y_grid: 100.0
+#     x_grid: 30min
+#     sensor: co2
+#   - id: single_pm_graph
+#     duration: 6h
+#     width: 128
+#     height: 48
+#     y_grid: 10.0
+#     x_grid: 30min
+#     sensor: pm2
+#   - id: single_temp_graph
+#     duration: 6h
+#     width: 128
+#     height: 48
+#     y_grid: 10.0
+#     x_grid: 30min
+#     sensor: temp
+#   - id: single_humidity_graph
+#     duration: 6h
+#     width: 128
+#     height: 48
+#     y_grid: 10.0
+#     x_grid: 30min
+#     sensor: humidity
 
 button:
   # https://github.com/esphome/issues/issues/2444
