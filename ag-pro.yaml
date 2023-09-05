@@ -1,3 +1,6 @@
+# Tested on Version 3.3
+# https://www.airgradient.com/open-airgradient/instructions/overview/
+
 # Reference for substitutions: https://github.com/ajfriesen/ESPHome-AirGradient/blob/main/air-gradient-pro-diy.yaml
 substitutions:
   id: "1"
@@ -91,10 +94,6 @@ i2c:
   # frequency: 100kHz
   # setup_priority: -100  # Attempt to fix the wifi 'auth expired' message https://github.com/esphome/issues/issues/3782
 
-bme680_bsec:
-  address: 0x77
-  sample_rate: ulp  # Ultra Low Power: every 5 minutes
-
 sensor:
   - platform: pmsx003
     # https://esphome.io/components/sensor/pmsx003.html
@@ -105,7 +104,6 @@ sensor:
     update_interval: 120s
     uart_id: pms5003_uart
 
-
   - platform: senseair
     # https://esphome.io/components/sensor/senseair.html
     co2:
@@ -114,62 +112,16 @@ sensor:
     id: senseair_s8
     uart_id: senseair_s8_uart
 
-
-  # - platform: sht3xd
-  #   # https://esphome.io/components/sensor/sht3xd.html?highlight=sht31
-  #   temperature:
-  #     name: "Temperature"
-  #     id: temp
-  #   humidity:
-  #     name: "Humidity"
-  #     id: humidity
-  #   address: 0x44
-  #   update_interval: 30s
-
-  # - platform: bmp085
-  #   # BMP180 sensor
-  #   # https://esphome.io/components/sensor/bmp085.html?highlight=bmp180
-  #   temperature:
-  #     name: "Temperature"
-  #     id: temp
-  #   pressure:
-  #     name: "Pressure"
-  #     id: pressure
-  #   # address: 0x44
-  #   update_interval: 60s
-
-  # - platform: bme680
-  #   temperature:
-  #     name: "BME680 Temperature"
-  #   pressure:
-  #     name: "BME680 Pressure"
-  #   humidity:
-  #     name: "BME680 Humidity"
-  #   gas_resistance:
-  #     name: "BME680 Gas Resistance"
-  #   address: 0x77
-
-
-# https://esphome.io/components/sensor/bme680_bsec.html
-  - platform: bme680_bsec
+  - platform: sht3xd
+    # https://esphome.io/components/sensor/sht3xd.html
     temperature:
-      name: "${upper_devicename} BME680 BSEC Temperature"
+      name: "${upper_devicename} Temperature"
       id: temp
-    pressure:
-      name: "${upper_devicename} BME680 BSEC Pressure"
-      id: pressure
     humidity:
-      name: "${upper_devicename} BME680 BSEC Humidity"
+      name: "${upper_devicename} Humidity"
       id: humidity
-    iaq:
-      name: "${upper_devicename} BME680 BSEC IAQ"
-      id: iaq
-    co2_equivalent:
-      name: "${upper_devicename} BME680 BSEC CO2 Equivalent"
-      id: eco2
-    breath_voc_equivalent:
-      name: "${upper_devicename} BME680 BSEC Breath VOC Equivalent"
-      id: voc
+    address: 0x44
+    update_interval: 30s
 
   - platform: wifi_signal
     name: "${upper_devicename} WiFi Signal"
@@ -181,102 +133,33 @@ sensor:
     id: device_uptime
     update_interval: 60s
 
-  # - platform: sgp30
-  # # https://esphome.io/components/sensor/sgp30.html
-  #   # baseline:
-  #   #   eco2_baseline: 0x9B7A  # Outdoor calibration
-  #   #   tvoc_baseline: 0xA389  # Outdoor calibration
-  #     # eco2_baseline: 0x969E  # Indoors only
-  #     # tvoc_baseline: 0x9A36  # Indoors only
-  #   eco2:
-  #     name: "eCO2"
-  #     id: eco2
-  #     accuracy_decimals: 1
-  #     filters:
-  #       - sliding_window_moving_average:
-  #           window_size: 30
-  #           send_every: 30
-  #   tvoc:
-  #     name: "TVOC"
-  #     id: tvoc
-  #     accuracy_decimals: 1
-  #     filters:
-  #       - sliding_window_moving_average:
-  #           window_size: 30
-  #           send_every: 30
-  #   eco2_baseline:
-  #     name: "eco2_baseline"
-  #     id: eco2_baseline
-  #   tvoc_baseline:
-  #     name: "tvoc_baseline"
-  #     id: tvoc_baseline
-  #   store_baseline: true
-    # update_interval: 120s
-
-text_sensor:
-  - platform: bme680_bsec
-    iaq_accuracy:
-      name: "${upper_devicename} BME680 IAQ Accuracy"
-      id: iaq_accuracy
-
-  - platform: template
-    name: "${upper_devicename} BME680 IAQ Classification"
-    icon: "mdi:checkbox-marked-circle-outline"
-    id: iaq_classification
-    lambda: |-
-      if ( int(id(iaq).state) <= 50) {
-        return {"Excellent"};
-      }
-      else if (int(id(iaq).state) >= 51 && int(id(iaq).state) <= 100) {
-        return {"Good"};
-      }
-      else if (int(id(iaq).state) >= 101 && int(id(iaq).state) <= 150) {
-        return {"Lightly polluted"};
-      }
-      else if (int(id(iaq).state) >= 151 && int(id(iaq).state) <= 200) {
-        return {"Moderately polluted"};
-      }
-      else if (int(id(iaq).state) >= 201 && int(id(iaq).state) <= 250) {
-        return {"Heavily polluted"};
-      }
-      else if (int(id(iaq).state) >= 251 && int(id(iaq).state) <= 350) {
-        return {"Severely polluted"};
-      }
-      else if (int(id(iaq).state) >= 351) {
-        return {"Extremely polluted"};
-      }
-      else {
-        return {"error"};
-      }
+  - platform: sgp4x
+    # https://esphome.io/components/sensor/sgp4x.html
+    voc:
+      name: "${upper_devicename} VOC Index"
+      id: voc
+    nox:
+      name: "${upper_devicename} NOx Index"
+      id: nox
+    compensation:  # Remove this block if no temp/humidity sensor present for compensation
+      temperature_source: temp
+      humidity_source: humidity
 
 font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
     # https://www.dafont.com/liberation-sans.font
-  # - file: './fonts/liberation_sans/LiberationSans-Regular.ttf'
-  #   id: font1
-  #   size: 21
   - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
     id: opensans_14
     size: 14
   # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
   #   id: opensans_16
   #   size: 16
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_18
-  #   size: 18
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_20
-  #   size: 20
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_22
-  #   size: 22
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_24
-  #   size: 24
+
 
 display:
   # https://esphome.io/components/display/ssd1306.html
+  # Formatting reference: https://www.tutorialspoint.com/c_standard_library/c_function_printf.htm
   - platform: ssd1306_i2c
     model: "SH1106 128x64"
     id: oled_display
@@ -295,10 +178,10 @@ display:
       #   # Blank page so that the button can be used to turn off the display at night. How can I do this based on time of day?
       #   lambda: |-
       #     it.printf(0, 0, id(opensans_22), " ");
-      # - id: page3
-      #   lambda: |-
-      #     it.printf(0, 10, id(opensans_14), "IAQ: %s", id(iaq_accuracy).state.c_str());
-      #     it.printf(0, 26, id(opensans_14), "%s", id(iaq_classification).state.c_str());
+      - id: page3
+        lambda: |-
+          it.printf(0, 0, id(opensans_14), "VOC: %.0f", id(voc).state);
+          it.printf(0, 26, id(opensans_14), "NOx: %.0f", id(nox).state);
       # - id: page5
       #   lambda: |-
       #     it.graph(0, 0, id(single_co2_graph));
@@ -316,43 +199,6 @@ display:
       #     it.graph(0, 0, id(single_humidity_graph));
       #     it.printf(0, 47, id(opensans_14), "Humidity: %.1f%%", id(humidity).state);
 
-# Automatically switch to the next page every five seconds. Disabled, we now have a button
-interval:
- - interval: 5s
-   then:
-     - display.page.show_next: oled_display
-     - component.update: oled_display
-
-# https://esphome.io/components/display/index.html?#graph-component
-# graph:
-#   - id: single_co2_graph
-#     duration: 6h
-#     width: 128
-#     height: 48
-#     y_grid: 100.0
-#     x_grid: 30min
-#     sensor: co2
-#   - id: single_pm_graph
-#     duration: 6h
-#     width: 128
-#     height: 48
-#     y_grid: 10.0
-#     x_grid: 30min
-#     sensor: pm2
-#   - id: single_temp_graph
-#     duration: 6h
-#     width: 128
-#     height: 48
-#     y_grid: 10.0
-#     x_grid: 30min
-#     sensor: temp
-#   - id: single_humidity_graph
-#     duration: 6h
-#     width: 128
-#     height: 48
-#     y_grid: 10.0
-#     x_grid: 30min
-#     sensor: humidity
 
 button:
   # https://github.com/esphome/issues/issues/2444
@@ -365,33 +211,35 @@ button:
         - delay: 70s
         - senseair.background_calibration_result: senseair_s8
 
-# http_request:
+http_request:
   # Used to support POST request to send data to AirGradient
   # https://esphome.io/components/http_request.html
 
 
-# interval:
-#   - interval: 3s
-#     # Cycle through page on display
-#     then:
-#       - display.page.show_next: oled_display
-#       - component.update: oled_display
+interval:
+  - interval: 5s
+    # Automatically switch to the next page every five seconds
+    then:
+      - display.page.show_next: oled_display
+      - component.update: oled_display
 
-  # - interval: 60s
-  #   # Send data to AirGradient API server
-  #   then:
-  #     - http_request.post:
-  #         # AirGradient URL with the last 3 bytes of the MAC address in Hex format all lower case
-  #         url: !lambda |-
-  #           return "http://hw.airgradient.com/sensors/airgradient:" + get_mac_address().substr(6,11) + "/measures";
-  #         headers:
-  #             Content-Type: application/json
-  #         # "!lambda return to_string(id(pm2).state);" Converts sensor output from double to string
-  #         json:
-  #           wifi: id(airgradient_wifi_signal).state
-  #           pm02: !lambda return to_string(id(pm2).state);
-  #           rco2: !lambda return to_string(id(co2).state);
-  #           atmp: !lambda return to_string(id(temp).state);
-  #           rhum: !lambda return to_string(id(humidity).state);
-  #           # tvoc: !lambda return to_string(id(tvoc).state);
-  #         verify_ssl: false
+  - interval: 300s
+    # Send data to AirGradient API server
+    then:
+      - http_request.post:
+          # https://api.airgradient.com/public/docs/api/v1/
+          # AirGradient URL with the last 3 bytes of the MAC address in Hex format all lower case
+          url: !lambda |-
+            return "http://hw.airgradient.com/sensors/airgradient:" + get_mac_address().substr(6,11) + "/measures";
+          headers:
+              Content-Type: application/json
+          # "!lambda return to_string(id(pm2).state);" Converts sensor output from double to string
+          json:
+            wifi: !lambda return to_string(id(wifi_dbm).state);
+            pm02: !lambda return to_string(id(pm2).state);
+            rco2: !lambda return to_string(id(co2).state);
+            atmp: !lambda return to_string(id(temp).state);
+            rhum: !lambda return to_string(id(humidity).state);
+            tvoc_index: !lambda return to_string(id(voc).state);
+            nox_index: !lambda return to_string(id(nox).state);
+          verify_ssl: false
