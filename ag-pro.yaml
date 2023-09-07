@@ -91,29 +91,58 @@ i2c:
   # https://esphome.io/components/i2c.html
   sda: D2
   scl: D1
-  # frequency: 100kHz
+  # frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
   # setup_priority: -100  # Attempt to fix the wifi 'auth expired' message https://github.com/esphome/issues/issues/3782
+
+bme680_bsec:
+  address: 0x77
+  sample_rate: ulp  # Ultra Low Power: every 5 minutes
 
 sensor:
   - platform: pmsx003
-    # https://esphome.io/components/sensor/pmsx003.html
+    # PMS5003 https://esphome.io/components/sensor/pmsx003.html
     type: PMSX003
     pm_2_5:
       name: "${upper_devicename} Particulate Matter <2.5µm Concentration"
       id: pm2
+      on_value:
+        lambda: |-
+          // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
+          if (id(pm2).state < 12.0) {
+            // good
+            id(pm_2_5_aqi).publish_state((50.0 - 0.0) / (12.0 - 0.0) * (id(pm2).state - 0.0) + 0.0);
+          } else if (id(pm2).state < 35.4) {
+            // moderate
+            id(pm_2_5_aqi).publish_state((100.0 - 51.0) / (35.4 - 12.1) * (id(pm2).state - 12.1) + 51.0);
+          } else if (id(pm2).state < 55.4) {
+            // usg
+            id(pm_2_5_aqi).publish_state((150.0 - 101.0) / (55.4 - 35.5) * (id(pm2).state - 35.5) + 101.0);
+          } else if (id(pm2).state < 150.4) {
+            // unhealthy
+            id(pm_2_5_aqi).publish_state((200.0 - 151.0) / (150.4 - 55.5) * (id(pm2).state - 55.5) + 151.0);
+          } else if (id(pm2).state < 250.4) {
+            // very unhealthy
+            id(pm_2_5_aqi).publish_state((300.0 - 201.0) / (250.4 - 150.5) * (id(pm2).state - 150.5) + 201.0);
+          } else if (id(pm2).state < 350.4) {
+            // hazardous
+            id(pm_2_5_aqi).publish_state((400.0 - 301.0) / (350.4 - 250.5) * (id(pm2).state - 250.5) + 301.0);
+          } else if (id(pm2).state < 500.4) {
+            // hazardous 2
+            id(pm_2_5_aqi).publish_state((500.0 - 401.0) / (500.4 - 350.5) * (id(pm2).state - 350.5) + 401.0);
+          }
     update_interval: 120s
     uart_id: pms5003_uart
 
   - platform: senseair
-    # https://esphome.io/components/sensor/senseair.html
+    # SenseAir S8 https://esphome.io/components/sensor/senseair.html
     co2:
       name: "${upper_devicename} SenseAir S8 CO2 Value"
       id: co2
     id: senseair_s8
     uart_id: senseair_s8_uart
 
-  - platform: sht3xd
-    # https://esphome.io/components/sensor/sht3xd.html
+  - platform: sht3xd  # Change to sht4x for SHT40
+    # SHT30 https://esphome.io/components/sensor/sht3xd.html
     temperature:
       name: "${upper_devicename} Temperature"
       id: temp
@@ -134,7 +163,7 @@ sensor:
     update_interval: 60s
 
   - platform: sgp4x
-    # https://esphome.io/components/sensor/sgp4x.html
+    # SGP41 https://esphome.io/components/sensor/sgp4x.html
     voc:
       name: "${upper_devicename} VOC Index"
       id: voc
@@ -144,6 +173,125 @@ sensor:
     compensation:  # Remove this block if no temp/humidity sensor present for compensation
       temperature_source: temp
       humidity_source: humidity
+
+  # https://esphome.io/components/sensor/bme680_bsec.html
+  - platform: bme680_bsec
+    temperature:
+      name: "${upper_devicename} BME680 BSEC Temperature"
+      id: bme_temp
+    pressure:
+      name: "${upper_devicename} BME680 BSEC Pressure"
+      id: bme_pressure
+    humidity:
+      name: "${upper_devicename} BME680 BSEC Humidity"
+      id: bme_humidity
+    iaq:
+      name: "${upper_devicename} BME680 BSEC IAQ"
+      id: bme_iaq
+    co2_equivalent:
+      name: "${upper_devicename} BME680 BSEC CO2 Equivalent"
+      id: bme_eco2
+    breath_voc_equivalent:
+      name: "${upper_devicename} BME680 BSEC Breath VOC Equivalent"
+      id: bme_voc
+
+  - platform: template
+    # https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
+    # https://github.com/handro123/AirGradient-DIY-Pro-ESPHome/blob/main/pm25_to_aqi_us.h
+    name: "${upper_devicename} AQI"
+    icon: "mdi:checkbox-marked-circle-outline"
+    lambda: |-
+      if ( int(id(pm2).state) <= 12.0) {
+        return {(50.0 - 0.0) / (12.0 - .0) * (id(pm2).state - .0) + 0.0};
+      }
+      else if ( int(id(pm2).state) <= 35.4) {
+        return {(100.0 - 51.0) / (35.4 - 12.1) * (id(pm2).state - 12.1) + 51.0};
+      }
+      else if ( int(id(pm2).state) <= 55.4) {
+        return {(150.0 - 101.0) / (55.4 - 35.5) * (id(pm2).state - 35.5) + 101.0};
+      }
+      else if ( int(id(pm2).state) <= 150.4) {
+        return {(200.0 - 151.0) / (150.4 - 55.5) * (id(pm2).state - 55.5) + 151.0};
+      }
+      else if ( int(id(pm2).state) <= 250.4) {
+        return {(300.0 - 201.0) / (250.4 - 105.5) * (id(pm2).state - 150.5) + 201.0};
+      }
+      else if ( int(id(pm2).state) <= 350.4) {
+        return {(400.0 - 301.0) / (350.4 - 205.5) * (id(pm2).state - 250.5) + 301.0};
+      }
+      else if ( int(id(pm2).state) <= 500.4) {
+        return {(500.0 - 401.0) / (500.4 - 350.5) * (id(pm2).state - 350.5) + 401.0};
+      }
+      else {
+        return {500};
+      }
+    id: iaq
+
+  - platform: template
+    name: "${upper_devicename} PM <2.5 AQI"
+    unit_of_measurement: "AQI"
+    icon: "mdi:air-filter"
+    accuracy_decimals: 0
+    id: pm_2_5_aqi
+
+text_sensor:
+  - platform: bme680_bsec
+    iaq_accuracy:
+      name: "${upper_devicename} BME680 IAQ Accuracy"
+      id: iaq_accuracy
+
+  - platform: template
+    name: "${upper_devicename} BME680 IAQ Classification"
+    icon: "mdi:checkbox-marked-circle-outline"
+    id: iaq_classification
+    lambda: |-
+      if ( int(id(bme_iaq).state) <= 50) {
+        return {"Excellent"};
+      }
+      else if (int(id(bme_iaq).state) >= 51 && int(id(bme_iaq).state) <= 100) {
+        return {"Good"};
+      }
+      else if (int(id(bme_iaq).state) >= 101 && int(id(bme_iaq).state) <= 150) {
+        return {"Lightly polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 151 && int(id(bme_iaq).state) <= 200) {
+        return {"Moderately polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 201 && int(id(bme_iaq).state) <= 250) {
+        return {"Heavily polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 251 && int(id(bme_iaq).state) <= 350) {
+        return {"Severely polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 351) {
+        return {"Extremely polluted"};
+      }
+      else {
+        return {"error"};
+      }
+
+
+      // else if (int(id(pm2).state) >= 51 && int(id(pm2).state) <= 100) {
+      //   return {"Good"};
+      // }
+      // else if (int(id(pm2).state) >= 101 && int(id(pm2).state) <= 150) {
+      //   return {"Lightly polluted"};
+      // }
+      // else if (int(id(pm2).state) >= 151 && int(id(pm2).state) <= 200) {
+      //   return {"Moderately polluted"};
+      // }
+      // else if (int(id(pm2).state) >= 201 && int(id(pm2).state) <= 250) {
+      //   return {"Heavily polluted"};
+      // }
+      // else if (int(id(pm2).state) >= 251 && int(id(pm2).state) <= 350) {
+      //   return {"Severely polluted"};
+      // }
+      // else if (int(id(pm2).state) >= 351) {
+      //   return {"Extremely polluted"};
+      // }
+      // else {
+      //   return {"error"};
+      // }
 
 font:
     # Font to use on the display
@@ -223,7 +371,7 @@ interval:
       - display.page.show_next: oled_display
       - component.update: oled_display
 
-  - interval: 300s
+  - interval: 300s  # 5 minutes
     # Send data to AirGradient API server
     then:
       - http_request.post:
