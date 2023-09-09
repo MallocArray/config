@@ -242,10 +242,10 @@ font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
     # https://www.dafont.com/liberation-sans.font
-  - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-    id: opensans_14
-    size: 14
-    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  #   id: opensans_14
+  #   size: 14
+  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
   # - file: "gfonts://Cousine"
   #   id: roboto
   #   size: 14
@@ -264,22 +264,29 @@ font:
   - file:
       type: gfonts
       family: Poppins
-      weight: regular
-    id: testfont2
-    size: 14
+      weight: light
+    id: poppins_light_12
+    size: 12
     glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file:
+  #     type: gfonts
+  #     family: Poppins
+  #     weight: regular
+  #   id: testfont2
+  #   size: 14
+  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
   - file: "gfonts://Ubuntu Mono"
     id: ubuntu
     size: 20
     glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-  - file: "gfonts://Poppins"
-    id: poppins_large
-    size: 20
-    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-  - file: "gfonts://Ubuntu Mono"
-    id: ubuntu16
-    size: 16
-    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file: "gfonts://Poppins"
+  #   id: poppins_large
+  #   size: 20
+  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file: "gfonts://Ubuntu Mono"
+  #   id: ubuntu16
+  #   size: 16
+  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
 
 
 # DM Mono text looks good, but numbers are variable thickness
@@ -313,6 +320,16 @@ display:
           it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
           it.printf(0, 48, id(poppins_light), "Humidity:");
           it.printf(128, 48, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
+      - id: summary2
+        lambda: |-
+          it.printf(0, 0, id(poppins_light), "CO2:");
+          it.printf(128, 0, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
+          it.printf(0, 16, id(poppins_light), "PM2.5:");
+          it.printf(128, 16, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm2).state);
+          it.printf(0, 32, id(poppins_light), "VOC:");
+          it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f", id(voc).state);
+          it.printf(0, 48, id(poppins_light), "NOx:");
+          it.printf(128, 48, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f", id(nox).state);
       # - id: summary2
       #   lambda: |-
       #     it.printf(0, 0, id(opensans_14), "CO2: %.0f ppm", id(co2).state);
@@ -331,29 +348,20 @@ display:
           it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
           it.printf(0, 34, id(ubuntu), "Humid");
           it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
-      # - id: tvoc
-      #   lambda: |-
-      #     it.printf(0, 0, id(ubuntu), "VOC: %.0f", id(voc).state);
-      #     it.printf(0, 32, id(ubuntu), "NOx: %.0f", id(nox).state);
-      # - id: aligntest
-      #   lambda: |-
-      #     it.printf(0, 0, id(opensans_14), "CO2:");
-      #     it.printf(128, 0, id(opensans_14), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
-      #     it.printf(0, 15, id(opensans_14), "PM2.5:");
-      #     it.printf(128, 15, id(opensans_14), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm2).state);
-      #     it.printf(0, 32, id(opensans_14), "Temp:");
-      #     it.printf(128, 32, id(opensans_14), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
-      #     it.printf(0, 47, id(opensans_14), "Humidity:");
-      #     it.printf(128, 47, id(opensans_14), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
-
-      # - id: combo
-      #   lambda: |-
-      #     it.printf(0, 0, id(roboto), "%7.1f °F", id(temp).state*9/5+32);
-      #     it.printf(84, 0, id(roboto), "%5.1f%%", id(humidity).state);
-      #     it.printf(0, 15, id(roboto), "%3.0f µg/m³", id(pm2).state);
-      #     it.printf(75, 15, id(roboto), "%.0f ppm", id(co2).state);
-      #     it.printf(0, 32, id(roboto), "VOC %.0f", id(voc).state);
-      #     it.printf(84, 32, id(roboto), "NOx %.0f", id(nox).state);
+      - id: tvoc
+        lambda: |-
+          it.printf(0, 6, id(ubuntu), "VOC:");
+          it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.0f", id(voc).state);
+          it.printf(0, 34, id(ubuntu), "NOx:");
+          it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.0f", id(nox).state);
+      - id: combo
+        lambda: |-
+          it.printf(0, 0, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
+          it.printf(128, 0, id(poppins_light_12), TextAlign::TOP_RIGHT, "%5.1f%%", id(humidity).state);
+          it.printf(0, 16, id(poppins_light_12), "%.0f µg", id(pm2).state);
+          it.printf(128, 16, id(poppins_light_12), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
+          it.printf(0, 32, id(poppins_light_12), "VOC %.0f", id(voc).state);
+          it.printf(128, 32, id(poppins_light_12), TextAlign::TOP_RIGHT, "NOx %.0f", id(nox).state);
       # - id: page5
       #   lambda: |-
       #     it.graph(0, 0, id(single_co2_graph));
