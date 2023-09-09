@@ -3,13 +3,13 @@
 
 # Reference for substitutions: https://github.com/ajfriesen/ESPHome-AirGradient/blob/main/air-gradient-pro-diy.yaml
 substitutions:
-  id: "1"
-  devicename: "ag-pro"
+  devicename: "airgradient-pro"
   upper_devicename: "AirGradient Pro"
 
 esphome:
-  name: "${devicename}-${id}"
-  friendly_name: "${upper_devicename} ${id}"
+  name: "${devicename}"
+  friendly_name: "${upper_devicename}"
+  name_add_mac_suffix: true  # Set to false if you don't want part of the MAC address in the name
   # libraries:
   #   # - uart=https://github.com/plerup/espsoftwareserial.git#6.17.1
   #   - uart=https://github.com/plerup/espsoftwareserial.git#8.0.3
@@ -24,15 +24,13 @@ esp8266:
 # Enable logging
 # https://esphome.io/components/logger.html
 logger:
-  # level: INFO
   # logs:
   #   pmsx003: INFO  # PMS5003 is very chatty at default update interval and was causing reboots
-  #   sgp30: INFO
 
 # Enable Home Assistant API
 api:
   encryption:
-    key: "P6MAGlGEBKIAfkX0/jQlAX+VrRYvXmNYNA51o9QEzgQ="
+    key: "P6MAGlGEBKIAfkX0/jQlAX+VrRYvXmNYNA51o9QEzgQ="  # TODO Remove for general shared file
   # https://community.home-assistant.io/t/problem-calibrating-my-senseair-s8-sensor/360640
   # services:
   #   - service: sensair_background_calibrate
@@ -43,12 +41,11 @@ api:
   #       - senseair.background_calibration_result: senseair_s8
 
 ota:
-  password: "90b4b0458ae9cbe28eb9fc6bc67218d8"
+  password: "90b4b0458ae9cbe28eb9fc6bc67218d8"  # TODO Remove for general shared file
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # output_power: 15  # https://github.com/esphome/issues/issues/3944
   manual_ip:
     static_ip: 192.168.2.140
     gateway: 192.168.2.1
@@ -57,19 +54,19 @@ wifi:
     dns2: 4.2.2.2
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
-    ssid: "${upper_devicename} Fallback Hotspot"
-    password: "zxxOZe3LRSpS"
 
 # The captive portal is a fallback mechanism for when connecting to the configured WiFi fails.
 # https://esphome.io/components/captive_portal.html
 captive_portal:
+
+# web_server:  # Please note that enabling this component will take up a lot of memory and may decrease stability, especially on ESP8266.
 
 # Create a switch for safe_mode in order to flash the device
 # Solution from this thread:
 # https://community.home-assistant.io/t/esphome-flashing-over-wifi-does-not-work/357352/1
 switch:
   - platform: safe_mode
-    name: "Flash Mode (Safe Mode)"
+    name: "${upper_devicename} Flash Mode (Safe Mode)"
     icon: "mdi:cellphone-arrow-down"
 
 # https://www.esphome-devices.com/devices/AirGradient-DIY/
@@ -108,27 +105,30 @@ sensor:
       on_value:
         lambda: |-
           // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
-          if (id(pm2).state < 12.0) {
+          // Borrowed from https://github.com/kylemanna/sniffer/blob/master/esphome/sniffer_common.yaml
+          if (id(pm2).state <= 12.0) {
             // good
             id(pm_2_5_aqi).publish_state((50.0 - 0.0) / (12.0 - 0.0) * (id(pm2).state - 0.0) + 0.0);
-          } else if (id(pm2).state < 35.4) {
+          } else if (id(pm2).state <= 35.4) {
             // moderate
             id(pm_2_5_aqi).publish_state((100.0 - 51.0) / (35.4 - 12.1) * (id(pm2).state - 12.1) + 51.0);
-          } else if (id(pm2).state < 55.4) {
+          } else if (id(pm2).state <= 55.4) {
             // usg
             id(pm_2_5_aqi).publish_state((150.0 - 101.0) / (55.4 - 35.5) * (id(pm2).state - 35.5) + 101.0);
-          } else if (id(pm2).state < 150.4) {
+          } else if (id(pm2).state <= 150.4) {
             // unhealthy
             id(pm_2_5_aqi).publish_state((200.0 - 151.0) / (150.4 - 55.5) * (id(pm2).state - 55.5) + 151.0);
-          } else if (id(pm2).state < 250.4) {
+          } else if (id(pm2).state <= 250.4) {
             // very unhealthy
             id(pm_2_5_aqi).publish_state((300.0 - 201.0) / (250.4 - 150.5) * (id(pm2).state - 150.5) + 201.0);
-          } else if (id(pm2).state < 350.4) {
+          } else if (id(pm2).state <= 350.4) {
             // hazardous
             id(pm_2_5_aqi).publish_state((400.0 - 301.0) / (350.4 - 250.5) * (id(pm2).state - 250.5) + 301.0);
-          } else if (id(pm2).state < 500.4) {
+          } else if (id(pm2).state <= 500.4) {
             // hazardous 2
             id(pm_2_5_aqi).publish_state((500.0 - 401.0) / (500.4 - 350.5) * (id(pm2).state - 350.5) + 401.0);
+          } else {
+            id(pm_2_5_aqi).publish_state(500);
           }
     update_interval: 120s
     uart_id: pms5003_uart
@@ -196,38 +196,6 @@ sensor:
       id: bme_voc
 
   - platform: template
-    # https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
-    # https://github.com/handro123/AirGradient-DIY-Pro-ESPHome/blob/main/pm25_to_aqi_us.h
-    name: "${upper_devicename} AQI"
-    icon: "mdi:checkbox-marked-circle-outline"
-    lambda: |-
-      if ( int(id(pm2).state) <= 12.0) {
-        return {(50.0 - 0.0) / (12.0 - .0) * (id(pm2).state - .0) + 0.0};
-      }
-      else if ( int(id(pm2).state) <= 35.4) {
-        return {(100.0 - 51.0) / (35.4 - 12.1) * (id(pm2).state - 12.1) + 51.0};
-      }
-      else if ( int(id(pm2).state) <= 55.4) {
-        return {(150.0 - 101.0) / (55.4 - 35.5) * (id(pm2).state - 35.5) + 101.0};
-      }
-      else if ( int(id(pm2).state) <= 150.4) {
-        return {(200.0 - 151.0) / (150.4 - 55.5) * (id(pm2).state - 55.5) + 151.0};
-      }
-      else if ( int(id(pm2).state) <= 250.4) {
-        return {(300.0 - 201.0) / (250.4 - 105.5) * (id(pm2).state - 150.5) + 201.0};
-      }
-      else if ( int(id(pm2).state) <= 350.4) {
-        return {(400.0 - 301.0) / (350.4 - 205.5) * (id(pm2).state - 250.5) + 301.0};
-      }
-      else if ( int(id(pm2).state) <= 500.4) {
-        return {(500.0 - 401.0) / (500.4 - 350.5) * (id(pm2).state - 350.5) + 401.0};
-      }
-      else {
-        return {500};
-      }
-    id: iaq
-
-  - platform: template
     name: "${upper_devicename} PM <2.5 AQI"
     unit_of_measurement: "AQI"
     icon: "mdi:air-filter"
@@ -270,29 +238,6 @@ text_sensor:
         return {"error"};
       }
 
-
-      // else if (int(id(pm2).state) >= 51 && int(id(pm2).state) <= 100) {
-      //   return {"Good"};
-      // }
-      // else if (int(id(pm2).state) >= 101 && int(id(pm2).state) <= 150) {
-      //   return {"Lightly polluted"};
-      // }
-      // else if (int(id(pm2).state) >= 151 && int(id(pm2).state) <= 200) {
-      //   return {"Moderately polluted"};
-      // }
-      // else if (int(id(pm2).state) >= 201 && int(id(pm2).state) <= 250) {
-      //   return {"Heavily polluted"};
-      // }
-      // else if (int(id(pm2).state) >= 251 && int(id(pm2).state) <= 350) {
-      //   return {"Severely polluted"};
-      // }
-      // else if (int(id(pm2).state) >= 351) {
-      //   return {"Extremely polluted"};
-      // }
-      // else {
-      //   return {"error"};
-      // }
-
 font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
@@ -300,10 +245,52 @@ font:
   - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
     id: opensans_14
     size: 14
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_16
-  #   size: 16
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file: "gfonts://Cousine"
+  #   id: roboto
+  #   size: 14
+    # glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  # - file: "gfonts://Red Hat Display"
+  #   id: testfont
+  #   size: 13
+  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  - file:
+      type: gfonts
+      family: Poppins
+      weight: light
+    id: poppins_light
+    size: 14
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  - file:
+      type: gfonts
+      family: Poppins
+      weight: regular
+    id: testfont2
+    size: 14
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  - file: "gfonts://Ubuntu Mono"
+    id: ubuntu
+    size: 20
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  - file: "gfonts://Poppins"
+    id: poppins_large
+    size: 20
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
+  - file: "gfonts://Ubuntu Mono"
+    id: ubuntu16
+    size: 16
+    glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
 
+
+# DM Mono text looks good, but numbers are variable thickness
+# Victor mono all squished
+# Chivo Mono
+# Red Hat Display  Very acceptable.  Slight disortion but usable.  Light is better but weird height
+# Open Sans H and F are too thick
+# Poppins - Not too bad.  Try one size smaller.  13 and light was almost too thin,  try 14 light
+# Oswald - No
+# Nunita Sans - 50/50 with some letters like T being too thick
+# Ubuntu Mono - generally good
 
 display:
   # https://esphome.io/components/display/ssd1306.html
@@ -316,20 +303,57 @@ display:
     # update_interval: 2s
     # setup_priority: -100  # Attempt to fix the wifi 'auth expired' message https://github.com/esphome/issues/issues/3782
     pages:
-      - id: page1
+      - id: summary1
         lambda: |-
-          it.printf(0, 0, id(opensans_14), "Temp: %.1f F", id(temp).state*9/5+32);
-          it.printf(0, 15, id(opensans_14), "Humidity: %.1f%%", id(humidity).state);
-          it.printf(0, 32, id(opensans_14), "CO2: %.0f ppm", id(co2).state);
-          it.printf(0, 47, id(opensans_14), "PM2.5: %.0f ug/m3", id(pm2).state);
-      # - id: page2
-      #   # Blank page so that the button can be used to turn off the display at night. How can I do this based on time of day?
+          it.printf(0, 0, id(poppins_light), "CO2:");
+          it.printf(128, 0, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
+          it.printf(0, 16, id(poppins_light), "PM2.5:");
+          it.printf(128, 16, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm2).state);
+          it.printf(0, 32, id(poppins_light), "Temp:");
+          it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          it.printf(0, 48, id(poppins_light), "Humidity:");
+          it.printf(128, 48, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
+      # - id: summary2
       #   lambda: |-
-      #     it.printf(0, 0, id(opensans_22), " ");
-      - id: page3
+      #     it.printf(0, 0, id(opensans_14), "CO2: %.0f ppm", id(co2).state);
+      #     it.printf(0, 15, id(opensans_14), "PM2.5: %.0f µg/m³", id(pm2).state);
+      #     it.printf(0, 32, id(roboto), "VOC: %.0f", id(voc).state);
+      #     it.printf(0, 47, id(roboto), "NOx: %.0f", id(nox).state);
+      - id: air_quality
         lambda: |-
-          it.printf(0, 0, id(opensans_14), "VOC: %.0f", id(voc).state);
-          it.printf(0, 26, id(opensans_14), "NOx: %.0f", id(nox).state);
+          it.printf(0, 6, id(ubuntu), "CO2");
+          it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
+          it.printf(0, 34, id(ubuntu), "PM2");
+          it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm2).state);
+      - id: air_temp
+        lambda: |-
+          it.printf(0, 6, id(ubuntu), "Temp");
+          it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          it.printf(0, 34, id(ubuntu), "Humid");
+          it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
+      # - id: tvoc
+      #   lambda: |-
+      #     it.printf(0, 0, id(ubuntu), "VOC: %.0f", id(voc).state);
+      #     it.printf(0, 32, id(ubuntu), "NOx: %.0f", id(nox).state);
+      # - id: aligntest
+      #   lambda: |-
+      #     it.printf(0, 0, id(opensans_14), "CO2:");
+      #     it.printf(128, 0, id(opensans_14), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
+      #     it.printf(0, 15, id(opensans_14), "PM2.5:");
+      #     it.printf(128, 15, id(opensans_14), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm2).state);
+      #     it.printf(0, 32, id(opensans_14), "Temp:");
+      #     it.printf(128, 32, id(opensans_14), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+      #     it.printf(0, 47, id(opensans_14), "Humidity:");
+      #     it.printf(128, 47, id(opensans_14), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
+
+      # - id: combo
+      #   lambda: |-
+      #     it.printf(0, 0, id(roboto), "%7.1f °F", id(temp).state*9/5+32);
+      #     it.printf(84, 0, id(roboto), "%5.1f%%", id(humidity).state);
+      #     it.printf(0, 15, id(roboto), "%3.0f µg/m³", id(pm2).state);
+      #     it.printf(75, 15, id(roboto), "%.0f ppm", id(co2).state);
+      #     it.printf(0, 32, id(roboto), "VOC %.0f", id(voc).state);
+      #     it.printf(84, 32, id(roboto), "NOx %.0f", id(nox).state);
       # - id: page5
       #   lambda: |-
       #     it.graph(0, 0, id(single_co2_graph));
