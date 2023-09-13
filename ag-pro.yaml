@@ -1,5 +1,7 @@
-# Tested on Version 3.3
+# Tested on AirGradient Pro V3.3
 # https://www.airgradient.com/open-airgradient/instructions/overview/
+
+# Needs ESPHome 2023.7.0 or later
 
 # Reference for substitutions: https://github.com/ajfriesen/ESPHome-AirGradient/blob/main/air-gradient-pro-diy.yaml
 substitutions:
@@ -16,6 +18,7 @@ esphome:
 
 esp8266:
   board: d1_mini
+  restore_from_flash: true  # Used to store state of display config
   # framework:
   #   version: latest
   #   platform_version: 4.2.0
@@ -24,8 +27,9 @@ esp8266:
 # Enable logging
 # https://esphome.io/components/logger.html
 logger:
-  # logs:
+  logs:
   #   pmsx003: INFO  # PMS5003 is very chatty at default update interval and was causing reboots
+    component: ERROR  # Hiding warning messages about component taking a long time https://github.com/esphome/issues/issues/4717
 
 # Enable Home Assistant API
 api:
@@ -68,6 +72,13 @@ switch:
   - platform: safe_mode
     name: "${upper_devicename} Flash Mode (Safe Mode)"
     icon: "mdi:cellphone-arrow-down"
+  - platform: template
+    name: "${upper_devicename} Display Temperature in °F"
+    icon: "mdi:thermometer"
+    id: display_in_f
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: True
+    # entity_category: config
 
 # https://www.esphome-devices.com/devices/AirGradient-DIY/
 # https://github.com/JacobMillward/airgradient_diy_pro_esphome/blob/main/airgradient_diy_pro.yaml
@@ -89,6 +100,7 @@ i2c:
   sda: D2
   scl: D1
   # frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
+  # frequency: 800kHz  # 400 still logged warning with 1 component [W][component:204]: Component sgp4x.sensor took a long time for an operation (0.06 s).
 
 bme680_bsec:
   address: 0x77
@@ -150,6 +162,7 @@ sensor:
 
   - platform: senseair
     # SenseAir S8 https://esphome.io/components/sensor/senseair.html
+    # https://senseair.com/products/size-counts/s8-lp/
     co2:
       name: "${upper_devicename} SenseAir S8 CO2 Value"
       id: co2
@@ -246,6 +259,18 @@ text_sensor:
         return {"error"};
       }
 
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: D7
+      mode: INPUT_PULLUP
+    name: "Display in °F Button"
+    id: display_toggle_button
+    on_release:
+      then:
+        - switch.toggle: display_in_f
+
+
 font:
     # Font to use on the display
     # Open Source font Liberation Sans by Red Hat
@@ -276,12 +301,6 @@ font:
     id: ubuntu
     size: 22
     glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-  # - file: "gfonts://Ubuntu Mono"
-  #   id: ubuntu16
-  #   size: 16
-  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-
-
 # DM Mono text looks good, but numbers are variable thickness
 # Red Hat Display  Very acceptable.  Slight disortion but usable.  Light is better but weird height
 # Poppins - Not too bad.  Try one size smaller.  13 and light was almost too thin,  try 14 light
@@ -304,7 +323,11 @@ display:
           it.printf(0, 16, id(poppins_light), "PM2.5:");
           it.printf(128, 16, id(poppins_light), TextAlign::TOP_RIGHT, "%.0f µg/m³", id(pm_2_5).state);
           it.printf(0, 32, id(poppins_light), "Temp:");
-          it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          if (id(display_in_f).state) {
+            it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          } else {
+            it.printf(128, 32, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f°C", id(temp).state);
+          }
           it.printf(0, 48, id(poppins_light), "Humidity:");
           it.printf(128, 48, id(poppins_light), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
       - id: summary2
@@ -326,7 +349,11 @@ display:
       - id: air_temp
         lambda: |-
           it.printf(0, 6, id(ubuntu), "Temp");
-          it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          if (id(display_in_f).state) {
+            it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f°F", id(temp).state*9/5+32);
+          } else {
+            it.printf(128, 6, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f°C", id(temp).state);
+          }
           it.printf(0, 34, id(ubuntu), "Humid");
           it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
       - id: tvoc
@@ -337,7 +364,11 @@ display:
           it.printf(128, 34, id(ubuntu), TextAlign::TOP_RIGHT, "%.0f", id(nox).state);
       - id: combo
         lambda: |-
-          it.printf(0, 0, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
+          if (id(display_in_f).state) {
+            it.printf(0, 0, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
+          } else {
+            it.printf(0, 0, id(poppins_light_12), "%.1f °C", id(temp).state);
+          }
           it.printf(128, 0, id(poppins_light_12), TextAlign::TOP_RIGHT, "%.1f%%", id(humidity).state);
           it.printf(0, 16, id(poppins_light_12), "%.0f µg", id(pm_2_5).state);
           it.printf(128, 16, id(poppins_light_12), TextAlign::TOP_RIGHT, "%.0f ppm", id(co2).state);
@@ -350,7 +381,11 @@ display:
       #     it.printf(64, 0, id(poppins_light_12), "CO2: %.0f", id(co2).state);
       #     it.printf(0, 16, id(poppins_light_12), "TVOC: %.0f", id(voc).state);
       #     it.printf(64, 16, id(poppins_light_12), "NOX: %.0f", id(nox).state);
-      #     it.printf(0, 32, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
+      #     if (id(display_in_f).state) {
+      #       it.printf(0, 32, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
+      #     } else {
+      #       it.printf(0, 32, id(poppins_light_12), "%.1f °C", id(temp).state);
+      #     }
       #     it.printf(64, 32, id(poppins_light_12), "H: %.1f%%", id(humidity).state);
 
 
