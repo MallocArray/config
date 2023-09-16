@@ -99,6 +99,7 @@ i2c:
   # https://esphome.io/components/i2c.html
   sda: D2
   scl: D1
+  frequency: 200kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
   # frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
   # frequency: 800kHz  # 400 still logged warning with 1 component [W][component:204]: Component sgp4x.sensor took a long time for an operation (0.06 s).
 
@@ -264,7 +265,7 @@ binary_sensor:
     pin:
       number: D7
       mode: INPUT_PULLUP
-    name: "Display in °F Button"
+    name: "Display in °F"
     id: display_toggle_button
     on_release:
       then:
