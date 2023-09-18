@@ -7,6 +7,7 @@
 substitutions:
   devicename: "airgradient-pro"
   upper_devicename: "AirGradient Pro"
+  ag_esphome_config_version: 0.9.1
 
 esphome:
   name: "${devicename}"
@@ -151,7 +152,7 @@ sensor:
     pm_0_3um:
       name: "${upper_devicename} Particulate Matter >0.3µm Count"
       id: pm_0_3um
-    update_interval: 120s
+    update_interval: 2min
     uart_id: pms5003_uart
 
   - platform: template
@@ -376,6 +377,10 @@ display:
           it.printf(0, 32, id(poppins_light_12), "VOC: %.0f", id(voc).state);
           it.printf(128, 32, id(poppins_light_12), TextAlign::TOP_RIGHT, "NOx: %.0f", id(nox).state);
           it.printf(0, 48, id(poppins_light_12), "AQI: %.0f", id(pm_2_5_aqi).state);
+      - id: boot
+        lambda: |-
+          it.printf(0, 0, id(poppins_light), "Serial: %s", get_mac_address().substr(6,11).c_str());
+          it.printf(0, 32, id(poppins_light), "Config Ver: $ag_esphome_config_version");
       # - id: airgradient_arduino
       #   lambda: |-
       #     it.printf(0, 0, id(poppins_light_12), "PM: %.0f", id(pm_2_5).state);
@@ -423,10 +428,28 @@ interval:
   - interval: 5s
     # Automatically switch to the next page every five seconds
     then:
-      - display.page.show_next: oled_display
-      - component.update: oled_display
+      - if:
+          # Show boot screen for first 30 seconds with serial number and config version
+          condition:
+              lambda: 'return id(device_uptime).state < 10;'
+          then:
+            - display.page.show: boot
+          else:
+            # Change page on display
+            - display.page.show_next: oled_display
+            - component.update: oled_display
+            - if:
+                # If boot time is over set time, when boot page comes up, go immediately to the next
+                condition:
+                  display.is_displaying_page:
+                    id: oled_display
+                    page_id: boot
+                then:
+                  - display.page.show_next: oled_display
+                  - component.update: oled_display
 
-  - interval: 300s  # 5 minutes
+
+  - interval: 2.5min
     # Send data to AirGradient API server
     then:
       - http_request.post:
