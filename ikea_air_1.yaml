@@ -1,5 +1,11 @@
+# Reference for substitutions: https://github.com/ajfriesen/ESPHome-AirGradient/blob/main/air-gradient-pro-diy.yaml
+substitutions:
+  devicename: "ikea-air-1"
+  upper_devicename: "Ikea Air 1"
+
 esphome:
-  name: ikea-air-1
+  name: "${devicename}"
+  friendly_name: "${upper_devicename}"
   platform: ESP8266
   board: d1_mini
 
@@ -49,20 +55,20 @@ sensor:
   - platform: pm1006
     # https://esphome.io/components/sensor/pm1006.html
     pm_2_5:
-      name: "Particulate Matter 2.5µm Concentration"
-      id: ikea_1_pm2
+      name: "PM 2.5"
+      id: pm_2_5
       filters:
         - sliding_window_moving_average:
-            window_size: 7
-            send_every: 7
-            send_first_at: 7
+            window_size: 3
+            send_every: 3
+            send_first_at: 3
 
 
   - platform: sgp30
   # https://esphome.io/components/sensor/sgp30.html
     # baseline:
-    #   eco2_baseline: 0x91A5
-    #   tvoc_baseline: 0x98D3
+    #   eco2_baseline: 0x96F6
+    #   tvoc_baseline: 0x9DB2
     eco2:
       name: "eCO2"
       id: eco2
@@ -72,6 +78,8 @@ sensor:
             window_size: 30
             send_every: 30
             send_first_at: 30
+        - clamp:
+            max_value: 5000  # Limit invalid spikes due to cooking https://www.engineeringtoolbox.com/co2-comfort-level-d_1024.html
     tvoc:
       name: "TVOC"
       id: tvoc
@@ -81,7 +89,8 @@ sensor:
             window_size: 30
             send_every: 30
             send_first_at: 30
-    update_interval: 1s
+        - clamp:  # Need to be on 2023.8.3 for this
+            max_value: 2000  # Attempt to limit huge spikes when cooking that throws off graphs
 
   - platform: uptime
     name: Uptime Sensor
