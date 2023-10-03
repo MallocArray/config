@@ -11,7 +11,9 @@
 
 # Ignore all files except
 /*
+!/reference_configs
 !.gitignore
 !/fonts/
 !*.yaml
 !*.yml
+!*.md
