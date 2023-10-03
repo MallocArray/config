@@ -1,0 +1,302 @@
+# https://discord.com/channels/429907082951524364/1148044442977185802/1148044442977185802
+# User tritrifix
+esphome:
+    name: "screenbox"
+
+  esp8266:
+    board: d1_mini
+
+  # Enable logging
+  logger:
+
+  # Enable Home Assistant API
+  api:
+    encryption:
+      key: ""
+
+  ota:
+    password: ""
+
+  wifi:
+    ssid: !secret wifi_ssid
+    password: !secret wifi_password
+
+    # Enable fallback hotspot (captive portal) in case wifi connection fails
+    ap:
+      ssid: "Screenbox Fallback Hotspot"
+      password: ""
+
+  captive_portal:
+
+  web_server:
+    port: 80
+
+  time:
+    - platform: homeassistant
+      id: esptime
+
+  sensor:
+    - platform: homeassistant
+      id: inside_temperature
+      entity_id: sensor.capt_tmp_chtristan_temperature
+      internal: true
+
+    - platform: homeassistant
+      id: outside_temperature
+      entity_id: sensor.capt_tmp_terrasse_temperature
+      internal: true
+
+    - platform: homeassistant
+      name: "Chauffage current temperature"
+      entity_id: climate.chauffage_chtristan
+      attribute: current_temperature
+      internal: true
+      id: chauffage_current_temperature
+
+    - platform: homeassistant
+      name: "Chauffage current_heating_setpoint"
+      entity_id: climate.chauffage_chtristan
+      attribute: current_heating_setpoint
+      internal: true
+      id: chauffage_set
+
+    - platform: uptime
+      name: Uptime Sensor
+      id: uptimesys
+
+    - platform: wifi_signal
+      name: "WiFi Signal dB"
+      id: wifi_signal_db
+      update_interval: 15s
+      entity_category: "diagnostic"
+
+  text_sensor:
+    - platform: homeassistant
+      name: "Chauffage system mode"
+      entity_id: climate.chauffage_chtristan
+      attribute: system_mode
+      internal: true
+      id: chauffage_system_mode
+
+    - platform: homeassistant
+      name: "Chauffage hvac action"
+      entity_id: climate.chauffage_chtristan
+      attribute: hvac_action
+      internal: true
+      id: chauffage_hvac_action
+
+    - platform: homeassistant
+      name: "Planning chauffage"
+      entity_id: schedule.planning_semaine_travail
+      internal: true
+      id: planning_semaine_travail
+
+    - platform: homeassistant
+      name: "Alarmo Status"
+      id: alarmo_status
+      entity_id: alarm_control_panel.alarmo
+
+    - platform: homeassistant
+      name: "Key Buffer"
+      entity_id: sensor.keyboard_key_buffer_2
+      id: keyBuffer
+
+    - platform: homeassistant
+      name: "P-entree"
+      id: Pentree
+      entity_id: binary_sensor.porte_entree_contact
+      internal: true
+
+    - platform: homeassistant
+      name: "PF-salon"
+      id: PFsalon
+      entity_id: binary_sensor.porte_fenetre_double_salon_contact
+      internal: true
+
+    - platform: homeassistant
+      name: "PF-salon2"
+      id: PFsalon2
+      entity_id: binary_sensor.porte_fenetre_simple_salon_contact
+      internal: true
+
+    - platform: homeassistant
+      name: "F-cuisine"
+      id: Fcuisine
+      entity_id: binary_sensor.fenetre_cuisine_contact
+      internal: true
+
+    - platform: homeassistant
+      name: "F-chtri"
+      id: Fchtri
+      entity_id: binary_sensor.fenetre_chambre_tristan_contact
+      internal: true
+
+    - platform: homeassistant
+      name: "F-chpar"
+      id: Fchpar
+      entity_id: binary_sensor.fenetre_chambre_parentale_contact
+      internal: true
+
+  i2c:
+    sda: GPIO4
+    scl: GPIO5
+
+  font:
+    - file: "OpenSans-Bold.ttf"
+      id: font1
+      size: 12
+
+    - file: "BebasNeue-Regular.ttf"
+      id: font2
+      size: 48
+
+    - file: "OpenSans-Bold.ttf"
+      id: font3
+      size: 14
+
+    - file: "OpenSans-Bold.ttf"
+      id: font4
+      size: 8
+
+    - file: "BebasNeue-Regular.ttf"
+      id: font5
+      size: 46
+
+    - file: "BebasNeue-Regular.ttf"
+      id: font6
+      size: 40
+
+    - file: "BebasNeue-Regular.ttf"
+      id: font7
+      size: 33
+
+    - file: "OpenSans-Bold.ttf"
+      id: font8
+      size: 30
+
+  display:
+    - platform: ssd1306_i2c
+      model: "SSD1306 128x64"
+      reset_pin: GPIO16
+      address: 0x3C
+      id: my_display
+      pages:
+        - id: page1
+          lambda: |-
+            if (id(wifi_status).state) {
+              it.printf(64, 0, id(font1), TextAlign::TOP_CENTER, "Home");
+              it.printf(125, 16, id(font4), TextAlign::TOP_RIGHT, "IN");
+              it.printf(125, 50, id(font4), TextAlign::BASELINE_RIGHT, "OUT");
+              // Print time in HH:MM format
+              it.strftime(0, 60, id(font2), TextAlign::BASELINE_LEFT, "%H:%M", id(esptime).now());
+              // Print inside temperature (from homeassistant sensor)
+              if (id(inside_temperature).has_state()) {
+                it.printf(127, 23, id(font3), TextAlign::TOP_RIGHT , "%.1f°", id(inside_temperature).state);
+              }
+              // Print outside temperature (from homeassistant sensor)
+              if (id(outside_temperature).has_state()) {
+                it.printf(127, 63, id(font3), TextAlign::BASELINE_RIGHT , "%.1f°", id(outside_temperature).state);
+              }
+            }
+            else {
+              it.print(0, 10, id(font3), "Connexion Wifi");
+              it.print(0, 40, id(font1), "Iothome");
+            }
+        - id: page2
+          lambda: |-
+            if (id(wifi_status).state) {
+              it.printf(64, 0, id(font1), TextAlign::TOP_CENTER, "Horloge");
+              // Print time in HH:MM format
+              it.strftime(0, 60, id(font5), TextAlign::BASELINE_LEFT, "%H:%M:%S", id(esptime).now());
+            }
+            else {
+              it.print(0, 10, id(font3), "Connexion Wifi");
+              it.print(0, 40, id(font1), "Iothome");
+            }
+        - id: page3
+          lambda: |-
+            if (id(wifi_status).state) {
+              it.printf(64, 0, id(font1), TextAlign::TOP_CENTER, "Date");
+              it.strftime(0, 60, id(font6), TextAlign::BASELINE_LEFT, "%d/%m/%y", id(esptime).now());
+            }
+            else {
+              it.print(0, 10, id(font3), "Connexion Wifi");
+              it.print(0, 40, id(font1), "Iothome");
+            }
+        - id: page4
+          lambda: |-
+            if (id(wifi_status).state) {
+              it.printf(64, 0, id(font1), TextAlign::TOP_CENTER, "Chauffage");
+              it.printf(13, 10, id(font1), "Set:");
+              it.printf(64, 10, id(font1),"Current:");
+              it.printf(60, 26, id(font3), "%s", id(chauffage_hvac_action).state == "heating" ? "|" : "");
+              if (id(chauffage_set).has_state()) {
+                it.printf(0, 20, id(font7), "%.0f°C", id(chauffage_set).state);
+              }
+              if (id(chauffage_current_temperature).has_state()) {
+                it.printf(127, 20, id(font7),TextAlign::TOP_RIGHT , "%.0f°C", id(chauffage_current_temperature).state);
+              }
+              it.printf(10, 50, id(font1), "%s", id(chauffage_system_mode).state.c_str());
+              it.printf(100, 50, id(font1), "%s", id(planning_semaine_travail).state.c_str());
+            }
+            else {
+              it.print(0, 10, id(font3), "Connexion Wifi");
+              it.print(0, 40, id(font1), "Iothome");
+            }
+        - id: page5
+          lambda: |-
+            if (id(wifi_status).state) {
+              it.printf(64, 0, id(font1), TextAlign::TOP_CENTER, "Alarme");
+              it.printf(0, 10, id(font1), "%s", id(alarmo_status).state.c_str());
+              int bufferLength = id(keyBuffer).state.length();
+              if (bufferLength > 0 && bufferLength <= 4) {
+                char stars[5];  // Create a character array to hold the stars
+                for (int i = 0; i < bufferLength; i++) {
+                  stars[i] = '.';
+                }
+                stars[bufferLength] = '\0';  // Null-terminate the character array
+                it.printf(85, -10, id(font8), stars);  // Use the character array with print
+              }
+              // Display the sensor names in the specified layout if they are active
+              if (id(PFsalon).state == "on") {
+                it.printf(0, 25, id(font1), "PF-salon");
+              }
+              if (id(Pentree).state == "on") {
+                it.printf(64, 25, id(font1), "P-entree");
+              }
+              if (id(PFsalon2).state == "on") {
+                it.printf(0, 35, id(font1), "PF-salon2");
+              }
+              if (id(Fchtri).state == "on") {
+                it.printf(64, 35, id(font1), "F-ChTri");
+              }
+              if (id(Fcuisine).state == "on") {
+                it.printf(0, 45, id(font1), "F-cuisine");
+              }
+              if (id(Fchpar).state == "on") {
+                it.printf(64, 45, id(font1), "F-ChPar");
+              }
+            }
+            else {
+              it.print(0, 10, id(font3), "Connexion Wifi");
+              it.print(0, 40, id(font1), "Iothome");
+            }
+
+  binary_sensor:
+    - platform: status
+      name: "WiFi Status"
+      id: wifi_status
+    - platform: gpio
+      pin:
+        number: GPIO13  # Remplacez par le numéro de la broche appropriée
+        mode: INPUT_PULLUP
+      name: "Navigation Button"
+      id: navigation
+      on_release:
+        then:
+          - display.page.show_next: my_display
+
+  # Entite Restart ESP
+  switch:
+    - platform: restart
+      name: "Restart ESP"

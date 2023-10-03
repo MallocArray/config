@@ -1,0 +1,628 @@
+# https://forum.airgradient.com/t/airgradient-pro-with-esphome-display-keeps-turning-back-on/641/55
+substitutions:
+    devicename: "airgradient"
+    upper_devicename: "Airgradient"
+    ipaddress: ""
+    voltage_divider: "4.27238" # ADC value * divider. The voltage divider between battery and adc input has 119k combined resistor.
+    battery_warning_voltage: "3.6"
+    battery_low_voltage: "3.2"
+
+  esphome:
+    name: ${devicename}
+    libraries:
+    #  - uart=https://github.com/plerup/espsoftwareserial.git#6.17.1   # fix for uart issues on 6.12.7 which crashes esp8266
+      - uart=https://github.com/plerup/espsoftwareserial.git#8.0.1
+    platformio_options:
+      board_build.f_cpu: 160000000L
+    on_boot:
+      priority: -100
+      then:
+        #- script.execute: oled_on
+        - script.execute: oled_off
+        - switch.turn_on: bbme280
+        - switch.turn_on: bsgp30
+        - switch.turn_on: bsht30
+        - switch.turn_on: bsenseair
+        - lambda: id(aqi_text).publish_state("Calculating");
+    on_shutdown:
+      - script.execute: oled_off
+
+  #external_components:
+  #  - source: github://eavyon/esphome@dev  #fix for running newer arduino framework
+  #    components: [ wifi ]
+  #    refresh: 0s
+  #  - source: github://epiclabs-uc/esphome-nowatchdog-component@master
+  #    refresh: 60s
+  #    components:
+  #      - no_watchdog
+
+  #no_watchdog:
+
+  esp8266:
+    board: d1_mini
+    framework:
+      #version: 3.1.2
+      version: recommended
+      #platform_version: 4.1.0
+
+  debug:
+    update_interval: 10s
+
+  # Enable logging
+  logger:
+    #baud_rate: 0 #disable uart serial output
+    #tx_buffer_size: 256
+    level: DEBUG #default
+    #level: VERBOSE
+    logs:
+      sensor: INFO
+      sgp30: ERROR
+      senseair: INFO
+      sht3xd: INFO
+      pmsx003: INFO
+      text_sensor: NONE
+      homeassistant.sensor: NONE
+
+  # Enable Home Assistant API
+  api:
+  #  encryption:
+  #    key: ""
+
+  ota:
+    password: ""
+
+  packages:
+    wifi: !include .wifi.yaml
+
+  wifi:
+    manual_ip:
+      static_ip: ${ipaddress}
+
+  time:
+    - platform: homeassistant
+      id: homeassistant_time
+
+  #web_server:
+  #  port: 80
+  #  include_internal: true
+
+  i2c:
+    sda: D2
+    scl: D1
+    frequency: 100khz
+    scan: false
+
+  uart:
+    - rx_pin: D5
+      tx_pin: D6
+      baud_rate: 9600
+      id: pms5003_uart
+
+    - rx_pin: D4
+      tx_pin: D3
+      baud_rate: 9600
+      id: senseair_uart
+
+  script:
+    - id: oled_off
+      mode: restart
+      then:
+        - switch.turn_off: switch_oled
+    - id: oled_on
+      mode: restart
+      then:
+        - switch.turn_on: switch_oled
+        - delay: !lambda "return id(interval_display_on)*1000*60;"
+        - script.execute: oled_off
+    - id: oled_toggle
+      then:
+        if:
+          condition:
+            lambda: return id(oled).is_on();
+          then:
+            script.execute: oled_off
+          else:
+            script.execute: oled_on
+    - id: display_nextpage
+      then:
+        - display.page.show_next: oled
+        - component.update: oled
+    - id: bat_low_shutdown
+      then:
+        - button.press: button_shutdown
+    - id: senseair_background_calibration
+      mode: single
+      then:
+        - senseair.background_calibration: senseairs8co2
+    - id: senseair_background_calibration_result
+      mode: single
+      then:
+        - senseair.background_calibration_result: senseairs8co2
+    - id: senseair_abc_get_period
+      mode: single
+      then:
+        - senseair.abc_get_period: senseairs8co2
+    - id: senseair_abc_enable
+      mode: single
+      then:
+        - senseair.abc_enable: senseairs8co2
+    - id: senseair_abc_disable
+      mode: single
+      then:
+        - senseair.abc_disable: senseairs8co2
+
+  interval:
+    - interval: 1s
+      then:
+          - if:
+              condition:
+                  lambda: return id(switch_oled).state;
+              then:
+                  - component.update: oled
+          - if:
+              condition:
+                  switch.is_on: bsgp30
+              then:
+                  - component.update: ssgp30
+    - interval: 10sec
+      then:
+          - if:
+              condition:
+                  switch.is_on: bbme280
+              then:
+                  - component.update: sbme280
+          - if:
+              condition:
+                  switch.is_on: bsht30
+              then:
+                  - component.update: ssht3xd
+          - if:
+              condition:
+                  switch.is_on: bsenseair
+              then:
+                  - component.update: senseairs8co2
+    - interval: 1min
+      then:
+        - if:
+            condition:
+              lambda: 'return (id(batv).state < ${battery_low_voltage}) && (id(batv).state > 2.0);'
+            then:
+              - delay: 2min
+              - script.execute: bat_low_shutdown
+
+  globals:
+    - id: interval_display_on
+      type: float
+      restore_value: no
+      initial_value: '5'
+
+  number:
+    - platform: template
+      name: "${upper_devicename} Display Contrast"
+      id: contrast
+      optimistic: true
+      min_value: 0
+      max_value: 1
+      initial_value: 0.7
+      restore_value: true
+      step: 0.01
+      mode: slider
+      on_value:
+        - lambda: id(oled).set_contrast(x);
+      disabled_by_default: true
+    - platform: template
+      name: "${upper_devicename} Display On Time"
+      id: display_on_time
+      optimistic: true
+      min_value: 1
+      max_value: 60
+      initial_value: 5
+      restore_value: true
+      step: 1
+      mode: slider
+      on_value:
+        - globals.set:
+            id: interval_display_on
+            value: !lambda 'return (x);'
+      disabled_by_default: true
+
+  #binary_sensor:
+  #  - platform: gpio
+  #    name: "${upper_devicename} Button"
+  #    pin:
+  #      number: D8
+  #      inverted: true
+  #      mode:
+  #        input: true
+  #        pullup: true
+  #    filters:
+  #      - delayed_on: 10ms
+  #    on_press:
+  #      - script.execute: oled_toggle
+  #    on_click:
+  #      - min_length: 5000ms
+  #        then:
+  #          - button.press: button_restart
+  #    internal: true
+
+  button:
+    - platform: restart
+      name: "${upper_devicename} Restart"
+      disabled_by_default: true
+      id: button_restart
+    - platform: safe_mode
+      name: "${upper_devicename} Restart (Safe Mode)"
+      disabled_by_default: true
+    - platform: shutdown
+      name: "${upper_devicename} Shutdown"
+      disabled_by_default: true
+      id: button_shutdown
+    - platform: template
+      name: "${upper_devicename} Display Next Page"
+      on_press:
+        - script.execute: display_nextpage
+    - platform: template
+      name: "${upper_devicename} Senseair Set Calibration"
+      on_press:
+        - script.execute: senseair_background_calibration
+      entity_category: diagnostic
+      disabled_by_default: true
+    - platform: template
+      name: "${upper_devicename} Senseair Get Calibration Result"
+      on_press:
+        - script.execute: senseair_background_calibration_result
+      entity_category: diagnostic
+      disabled_by_default: true
+    - platform: template
+      name: "${upper_devicename} Senseair Get Calibration Period"
+      on_press:
+        - script.execute: senseair_abc_get_period
+      entity_category: diagnostic
+      disabled_by_default: true
+
+  switch:
+    - platform: template
+      name: "${upper_devicename} Display On/Off"
+      id: switch_oled
+      #optimistic: true
+      lambda: |-
+        if (id(oled).is_on()) {
+          return true;
+        } else {
+          return false;
+        }
+      turn_on_action:
+        - lambda: id(oled).turn_on();
+      turn_off_action:
+        - lambda: id(oled).turn_off();
+    - platform: template
+      name: "${upper_devicename} Senseair Automatic Calibration"
+      optimistic: true
+      restore_state: true
+      turn_on_action:
+        - script.execute: senseair_abc_enable
+      turn_off_action:
+        - script.execute: senseair_abc_disable
+      entity_category: diagnostic
+      disabled_by_default: true
+    - platform: template
+      name: "${upper_devicename} BME280 Active"
+      id: bbme280
+      restore_state: True
+      optimistic: True
+      entity_category: config
+      disabled_by_default: True
+    - platform: template
+      name: "${upper_devicename} SHT30 Active"
+      id: bsht30
+      restore_state: True
+      optimistic: True
+      entity_category: config
+      disabled_by_default: True
+    - platform: template
+      name: "${upper_devicename} Senseair Active"
+      id: bsenseair
+      restore_state: True
+      optimistic: True
+      entity_category: config
+      disabled_by_default: True
+    - platform: template
+      name: "${upper_devicename} SGP30 Active"
+      id: bsgp30
+      restore_state: True
+      optimistic: True
+      entity_category: config
+      disabled_by_default: True
+
+  font:
+    - file: "gfonts://Roboto"
+      id: roboto
+      size: 10
+
+  display:
+    - platform: ssd1306_i2c
+      id: oled
+      model: "SH1106 128x64"
+      invert: false
+      contrast: 70%
+      #offset_y: 2
+      pages:
+        - id: page1
+          lambda: |-
+            static int count = 0;
+            if(count == 2){count = 0;}
+
+            //Battery text
+            //std::string bt = "99%";
+            //if(id(batv).state < 2.0){ bt = "NoBat"; }
+            //else if(id(batv).state < ${battery_warning_voltage}) { if(count == 1){ bt = "LOW"; } else { bt = printf("%.0f%%", id(battery_percentage).state); } }
+            //else { bt = printf("%.0f%%", id(battery_percentage).state); }
+
+            //it.strftime((it.get_width()-34)/2, 0, id(roboto), TextAlign::CENTER_HORIZONTAL, "%d-%m-%y %H:%M:%S", id(homeassistant_time).now());
+            it.strftime(0, 0, id(roboto), TextAlign::TOP_LEFT, "%H:%M:%S %d %b %y", id(homeassistant_time).now());
+            it.printf(104,0, id(roboto),TextAlign::TOP_RIGHT, "%.0f", id(wifirssi).state);
+            it.printf(128,0, id(roboto),TextAlign::TOP_RIGHT, "%.0f%%", id(battery_percentage).state);
+
+            it.line(0, 11, 128, 11);  //Horizontal line
+            it.printf(0, 10, id(roboto), "T: %.1fC   H: %.1f%%", id(temperature2).state, id(humidity2).state);
+            it.printf(0, 18, id(roboto), "Lucht: %.1f hPa", id(pressure).state);
+            it.line(0, 29, 96, 29);  //Horizontal line
+            it.printf(0, 28, id(roboto), "CO2: %.0f ppm", id(co2).state);
+            it.printf(0, 36, id(roboto), "TVOC: %.0f ppb", id(tvoc).state);
+            it.printf(0, 44, id(roboto), "eCO2: %.0f ppm", id(eco2).state);
+            it.printf(0, 52, id(roboto), "PM25: %.0f ug/m3", id(pm25).state);
+
+            //it.rectangle(96, 0, 32, 21);
+            //if(id(batv).state < 2.0){ it.printf(98,0, id(roboto), "NoBat"); }
+            //else if (id(batv).state < ${battery_warning_voltage}) { if(count == 1){ it.print(98,0, id(roboto), "B LOW"); } else { it.printf(98,0, id(roboto), "B %.0f%%", id(battery_percentage).state); } }
+            //else { it.printf(98,0, id(roboto), "B %.0f%%", id(battery_percentage).state); }
+            //it.printf(98,9, id(roboto), "W %.0f", id(wifirssi).state);
+
+            //Column right
+            it.rectangle(96, 11, 32, 21);
+            it.printf(98, 11, id(roboto), "%.1fC", id(temperature).state);
+            it.printf(98, 19, id(roboto), "%.1f%%", id(humidity).state);
+
+            it.rectangle(96, 31, 32, 21);
+            it.printf(98, 31, id(roboto), "   AQI");
+            it.printf(98, 39, id(roboto), "   %.0f", id(pm_2_5_aqi).state);
+
+            it.rectangle(96, 51, 32, 12);
+            it.printf(98, 51, id(roboto), "%.1fC", id(temperature_outside).state);
+            count += 1;
+        - id: page2
+          lambda: |-
+            it.print(it.get_width()/2, 0, id(roboto), TextAlign::CENTER_HORIZONTAL, "Particle Density");
+            it.printf(it.get_width()/2, 15, id(roboto), TextAlign::CENTER_HORIZONTAL, "PM1.0: %.0f ug/m3", id(pm10).state);
+            it.printf(it.get_width()/2, 30, id(roboto), TextAlign::CENTER_HORIZONTAL, "PM2.5: %.0f ug/m3", id(pm25).state);
+            it.printf(it.get_width()/2, 45, id(roboto), TextAlign::CENTER_HORIZONTAL, "PM10:  %.0f ug/m3", id(pm100).state);
+      update_interval: never
+
+  sensor:
+    - platform: homeassistant
+      #name: "${upper_devicename} Outside Temperature"
+      id: temperature_outside
+      entity_id: sensor.weerstation_temperatuur
+
+    - platform: bme280
+      id: sbme280
+      temperature:
+        name: "${upper_devicename} BME280 Temperature"
+        id: temperature2
+        oversampling: 1x
+        filters:
+          - offset: -0.8
+      pressure:
+        name: "${upper_devicename} BME280 Pressure"
+        id: pressure
+        oversampling: 1x
+      humidity:
+        name: "${upper_devicename} BME280 Humidity"
+        id: humidity2
+        oversampling: 1x
+        filters:
+          - offset: 6
+      address: 0x76
+      update_interval: never
+
+    - platform: sht3xd
+      id: ssht3xd
+      temperature:
+        id: temperature
+        name: "${upper_devicename} SHT30 Temperature"
+      humidity:
+        id: humidity
+        name: "${upper_devicename} SHT30 Humidity"
+      address: 0x44
+      update_interval: never
+
+    - platform: sgp30
+      id: ssgp30
+      eco2:
+        name: "${upper_devicename} eCO2"
+        id: eco2
+        filters:
+          - lambda: if(x > 10000) {return {};} else {return x;}
+          - filter_out: nan
+          - filter_out: 0
+          - throttle_average: 10s
+          - quantile:
+              send_every: 1
+      tvoc:
+        name: "${upper_devicename} TVOC"
+        id: tvoc
+        filters:
+          - lambda: if(x > 10000) {return {};} else {return x;}
+          - filter_out: 65535
+          - filter_out: nan
+          - filter_out: 0
+          - throttle_average: 10s
+          - quantile:
+              send_every: 1
+      baseline:
+        eco2_baseline: 0x9469
+        tvoc_baseline: 0x95EA
+      eco2_baseline:
+        name: "${upper_devicename} eCO2 Baseline"
+        id: eco2_baseline
+        state_class: "measurement"
+        disabled_by_default: true
+      tvoc_baseline:
+        name: "${upper_devicename} TVOC Baseline"
+        id: tvoc_baseline
+        state_class: "measurement"
+        disabled_by_default: true
+      store_baseline: yes
+      compensation:
+        temperature_source: temperature
+        humidity_source: humidity
+      address: 0x58
+      update_interval: never
+
+    - platform: pmsx003
+      type: PMSX003
+      uart_id: pms5003_uart
+      pm_1_0:
+        id: pm10
+        name: "${upper_devicename} PM <1.0µm Concentration"
+      pm_2_5:
+        id: pm25
+        name: "${upper_devicename} PM <2.5µm Concentration"
+      pm_10_0:
+        id: pm100
+        name: "${upper_devicename} PM <10.0µm Concentration"
+      update_interval: 3min # Sensor will go into sleep mode for extended operation lifetime
+
+    - platform: copy
+      source_id: pm25
+      id: pm_2_5
+      name: "${upper_devicename} PM <2.5µm Average 24h"
+      accuracy_decimals: 0
+      filters:
+      - sliding_window_moving_average:
+          window_size: 480 #every 3 minutes for 24 hours
+          send_every: 20 #hourly
+          send_first_at: 20
+      on_value:
+        lambda: |-
+          static int i = 0;
+          i++;
+          if(i>=18){ // Only publish after 18 hours
+            // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
+            if (id(pm_2_5).state < 12.0) {
+              // good
+              id(aqi_text).publish_state("Good");
+              id(pm_2_5_aqi).publish_state((50.0 - 0.0) / (12.0 - 0.0) * (id(pm_2_5).state - 0.0) + 0.0);
+            } else if (id(pm_2_5).state < 35.4) {
+              // moderate
+              id(aqi_text).publish_state("Moderate");
+              id(pm_2_5_aqi).publish_state((100.0 - 51.0) / (35.4 - 12.1) * (id(pm_2_5).state - 12.1) + 51.0);
+            } else if (id(pm_2_5).state < 55.4) {
+              // Unhealthy for Sensitive Groups
+              id(aqi_text).publish_state("Unhealthy for Sensitive Groups");
+              id(pm_2_5_aqi).publish_state((150.0 - 101.0) / (55.4 - 35.5) * (id(pm_2_5).state - 35.5) + 101.0);
+            } else if (id(pm_2_5).state < 150.4) {
+              // unhealthy
+              id(aqi_text).publish_state("Unhealthy");
+              id(pm_2_5_aqi).publish_state((200.0 - 151.0) / (150.4 - 55.5) * (id(pm_2_5).state - 55.5) + 151.0);
+            } else if (id(pm_2_5).state < 250.4) {
+              // very unhealthy
+              id(aqi_text).publish_state("Very Unhealthy");
+              id(pm_2_5_aqi).publish_state((300.0 - 201.0) / (250.4 - 150.5) * (id(pm_2_5).state - 150.5) + 201.0);
+            } else if (id(pm_2_5).state < 350.4) {
+              // hazardous
+              id(aqi_text).publish_state("Hazardous");
+              id(pm_2_5_aqi).publish_state((400.0 - 301.0) / (350.4 - 250.5) * (id(pm_2_5).state - 250.5) + 301.0);
+            } else if (id(pm_2_5).state < 500.4) {
+              // hazardous 2
+              id(aqi_text).publish_state("Hazardous");
+              id(pm_2_5_aqi).publish_state((500.0 - 401.0) / (500.4 - 350.5) * (id(pm_2_5).state - 350.5) + 401.0);
+            }
+          }
+
+    - platform: template
+      name: "${upper_devicename} PM <2.5 AQI"
+      unit_of_measurement: "aqi"
+      icon: "mdi:air-filter"
+      accuracy_decimals: 0
+      id: pm_2_5_aqi
+
+    - platform: senseair
+      id: senseairs8co2
+      uart_id: senseair_uart
+      co2:
+        name: "${upper_devicename} CO2"
+        id: co2
+        filters:
+          - filter_out: 0
+          - quantile:
+              send_every: 1
+      update_interval: never
+
+    - platform: adc
+      pin: A0
+      name: "${upper_devicename} Battery Voltage"
+      id: batv
+      filters:
+        - multiply: ${voltage_divider}
+        - sliding_window_moving_average:
+            window_size: 10
+            send_every: 10
+        - delta: 0.09 # Reduces publishing fluctuating values because of adc errors
+        - lambda: if(x < 2) {return {};} else {return x;}
+      on_value:
+        - sensor.template.publish:
+            id: battery_percentage
+            state: !lambda |-
+              int batper = (x - ${battery_low_voltage}) / (4.2 - ${battery_low_voltage}) * 100;
+              if(batper > 100) { batper = 100; }
+              if(batper < 0) { batper = 0; }
+              return batper;
+      disabled_by_default: true
+      update_interval: 1s
+      entity_category: diagnostic
+    - platform: template
+      name: "${upper_devicename} Battery Percentage"
+      id: battery_percentage
+      device_class: battery
+      accuracy_decimals: 0
+      unit_of_measurement: "%"
+      entity_category: diagnostic
+
+    - platform: wifi_signal
+      name: "${upper_devicename} Wifi Strength"
+      id: wifirssi
+      disabled_by_default: true
+      update_interval: 10s
+
+    - platform: uptime
+      name: "${upper_devicename} Uptime Sensor"
+      id: uptime_sensor
+      update_interval: 60s
+
+    - platform: debug
+      free:
+        name: "${upper_devicename} Heap Free"
+        #disabled_by_default: true
+      fragmentation:
+        name: "${upper_devicename} Heap Fragmentation"
+        #disabled_by_default: true
+      block:
+        name: "${upper_devicename} Heap Max Block"
+        #disabled_by_default: true
+      loop_time:
+        name: "${upper_devicename} Loop Time"
+        #disabled_by_default: true
+
+  text_sensor:
+    - platform: version
+      name: "${upper_devicename} ESPHome version"
+    - platform: debug
+      device:
+        name: "${upper_devicename} Device Info"
+        #disabled_by_default: true
+      reset_reason:
+        name: "${upper_devicename} Reset Reason"
+    - platform: template
+      name: ${upper_devicename} AQI
+      id: aqi_text
