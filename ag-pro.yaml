@@ -7,7 +7,7 @@
 substitutions:
   devicename: "airgradient-pro"
   upper_devicename: "AirGradient Pro"
-  ag_esphome_config_version: 0.9.1
+  ag_esphome_config_version: 0.9.2
 
 esphome:
   name: "${devicename}"
@@ -100,7 +100,7 @@ i2c:
   # https://esphome.io/components/i2c.html
   sda: D2
   scl: D1
-  frequency: 200kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
+  frequency: 100kHz
   # frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
   # frequency: 800kHz  # 400 still logged warning with 1 component [W][component:204]: Component sgp4x.sensor took a long time for an operation (0.06 s).
 
@@ -168,6 +168,10 @@ sensor:
     co2:
       name: "${upper_devicename} SenseAir S8 CO2 Value"
       id: co2
+      filters:
+        - skip_initial: 2
+        - clamp:
+            min_value: 400  # 419 as of 2023-06 https://gml.noaa.gov/ccgg/trends/global.html
     id: senseair_s8
     uart_id: senseair_s8_uart
 
@@ -190,7 +194,7 @@ sensor:
   - platform: uptime
     name: ${upper_devicename} Uptime Sensor
     id: device_uptime
-    update_interval: 60s
+    update_interval: 10s
 
   - platform: sgp4x
     # SGP41 https://esphome.io/components/sensor/sgp4x.html
@@ -381,7 +385,17 @@ display:
         lambda: |-
           it.printf(0, 0, id(poppins_light), "Serial: %s", get_mac_address().substr(6,11).c_str());
           it.printf(0, 32, id(poppins_light), "Config Ver: $ag_esphome_config_version");
-      # - id: airgradient_arduino
+    on_page_change:
+      to: boot
+      then:
+        - if:
+            # Skip the boot page after initial boot
+            condition:
+                lambda: 'return id(device_uptime).state > 30;'
+            then:
+              - display.page.show_next: oled_display
+              - component.update: oled_display
+    # - id: airgradient_arduino
       #   lambda: |-
       #     it.printf(0, 0, id(poppins_light_12), "PM: %.0f", id(pm_2_5).state);
       #     it.printf(64, 0, id(poppins_light_12), "CO2: %.0f", id(co2).state);
@@ -429,24 +443,25 @@ interval:
     # Automatically switch to the next page every five seconds
     then:
       - if:
-          # Show boot screen for first 30 seconds with serial number and config version
+          # Show boot screen for first 10 seconds with serial number and config version
           condition:
               lambda: 'return id(device_uptime).state < 10;'
           then:
             - display.page.show: boot
+            - lambda: id(device_uptime).set_update_interval(1);
           else:
             # Change page on display
             - display.page.show_next: oled_display
             - component.update: oled_display
-            - if:
-                # If boot time is over set time, when boot page comes up, go immediately to the next
-                condition:
-                  display.is_displaying_page:
-                    id: oled_display
-                    page_id: boot
-                then:
-                  - display.page.show_next: oled_display
-                  - component.update: oled_display
+            # - if:
+            #     # If boot time is over set time, when boot page comes up, go immediately to the next
+            #     condition:
+            #       display.is_displaying_page:
+            #         id: oled_display
+            #         page_id: boot
+            #     then:
+            #       - display.page.show_next: oled_display
+            #       - component.update: oled_display
 
 
   - interval: 2.5min
