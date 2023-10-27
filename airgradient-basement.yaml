@@ -137,8 +137,18 @@ sensor:
     id: senseair_s8
     uart_id: senseair_s8_uart
 
+  # - platform: sht4x
+  #   # SHT41 https://esphome.io/components/sensor/sht4x.html
+  #   temperature:
+  #     name: "Temperature"
+  #     id: temp
+  #   humidity:
+  #     name: "Humidity"
+  #     id: humidity
+  #   address: 0x44
+
   - platform: sht3xd
-    # https://esphome.io/components/sensor/sht3xd.html?highlight=sht31
+    # SHT30 https://esphome.io/components/sensor/sht3xd.html
     temperature:
       name: "Temperature"
       id: temp
@@ -146,7 +156,7 @@ sensor:
       name: "Humidity"
       id: humidity
     address: 0x44
-    update_interval: 30s
+    heater_enabled: false  # Only enable if in conditions that may have high condensation
 
   - platform: wifi_signal
     name: "WiFi Signal"
@@ -275,4 +285,3 @@ interval:
             rco2: !lambda return to_string(id(co2).state);
             atmp: !lambda return to_string(id(temp).state);
             rhum: !lambda return to_string(id(humidity).state);
-          verify_ssl: false
