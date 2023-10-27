@@ -7,22 +7,24 @@
 substitutions:
   devicename: "airgradient-pro-4-2"
   upper_devicename: "AG Pro 4.2"
-  ag_esphome_config_version: 0.9.4
+  ag_esphome_config_version: 0.9.6
 
 esphome:
   name: "${devicename}"
   friendly_name: "${upper_devicename}"
   name_add_mac_suffix: true  # Set to false if you don't want part of the MAC address in the name
   on_boot:
-    priority: 200  # Wifi initialized
+    priority: 200  # Network connections setup
     then:
-      - http_request.post:  # Return wifi signal 0 as soon as device boots to show activity on AirGradient Dashboard site
+      - http_request.post:
+          # Return wifi signal -50 as soon as device boots to show activity on AirGradient Dashboard site
+          # Using -50 instead of actual value as the wifi_signal sensor has not reported a value at this point in boot process
           url: !lambda |-
             return "http://hw.airgradient.com/sensors/airgradient:" + get_mac_address().substr(6,11) + "/measures";
           headers:
               Content-Type: application/json
           json:
-            wifi: !lambda return to_string(0);
+            wifi: !lambda return to_string(-50);
 
 esp8266:
   board: d1_mini
@@ -92,7 +94,7 @@ i2c:
   # https://esphome.io/components/i2c.html
   sda: D2
   scl: D1
-  frequency: 100kHz
+  frequency: 200kHz
 
 sensor:
   - platform: pmsx003
@@ -161,8 +163,8 @@ sensor:
     id: senseair_s8
     uart_id: senseair_s8_uart
 
-  - platform: sht4x  # Change to sht4x for SHT40
-    # SHT30 https://esphome.io/components/sensor/sht3xd.html
+  - platform: sht4x
+    # SHT41 https://esphome.io/components/sensor/sht4x.html
     temperature:
       name: "Temperature"
       id: temp
@@ -170,7 +172,17 @@ sensor:
       name: "Humidity"
       id: humidity
     address: 0x44
-    update_interval: 30s
+
+  # - platform: sht3xd
+  #   # SHT30 https://esphome.io/components/sensor/sht3xd.html
+  #   temperature:
+  #     name: "Temperature"
+  #     id: temp
+  #   humidity:
+  #     name: "Humidity"
+  #     id: humidity
+  #   address: 0x44
+  #   heater_enabled: false  # Only enable if on conditions that may have high condensation
 
   - platform: wifi_signal
     name: "WiFi Signal"
