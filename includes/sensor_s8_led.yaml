@@ -19,7 +19,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 0%
                         green: 100%
                         blue: 0%
@@ -29,7 +29,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 100%
                         green: 100%
                         blue: 0%
@@ -39,7 +39,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 100%
                         green: 70%
                         blue: 0%
@@ -49,7 +49,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 100%
                         green: 0%
                         blue: 0%
@@ -59,7 +59,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 60%
                         green: 0%
                         blue: 60%
@@ -69,7 +69,7 @@
                   then:
                     - light.turn_on:
                         id: led_strip
-                        brightness: 100%
+                        brightness: !lambda 'return id(led_brightness).state / 100.0;'
                         red: 40%
                         green: 0%
                         blue: 0%

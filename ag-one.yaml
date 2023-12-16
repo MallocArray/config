@@ -102,6 +102,9 @@ binary_sensor:
 light:
   - <<: !include includes/light_led.yaml
 
+number:
+  - <<: !include includes/number_brightness.yaml
+
 output:
   - <<: !include includes/output_watchdog.yaml
 
