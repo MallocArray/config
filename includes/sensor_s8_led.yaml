@@ -11,11 +11,8 @@
       on_value:
         - if:
             condition:
-              switch.is_off: display_led
+              light.is_on: led_strip
             then:
-              - light.turn_off:
-                  id: led_strip
-            else:
               - if:
                   condition:
                     lambda: 'return id(co2).state < 800;'
