@@ -1,0 +1,6 @@
+  - platform: template
+    name: "Display LED"
+    # icon: "mdi:thermometer"
+    id: display_led
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: True

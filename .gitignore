@@ -11,6 +11,7 @@
 
 # Ignore all files except
 /*
+!/includes
 !/reference_configs
 !.gitignore
 !/fonts/

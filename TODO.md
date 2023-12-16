@@ -23,20 +23,8 @@
 * [ ] [Sensor Component — ESPHome](https://esphome.io/components/sensor/#skip-initial)
 * [X] Remove encryption keys before going final
 * [ ] Should senseair update interval be default of 60s or leave at 30?
-* [ ] Hold button for CO2 calibration
+* [X] Hold button for CO2 calibration
 * [ ] software switches to enable/disable different display page types
 * [ ] Github action to build new versions
 
   * [ ] [esphome/build-action (github.com)](https://github.com/esphome/build-action)
-
-Errors:
-
-[13:19:56]**[W][api.connection:1126]: Home Assistant 2023.8.4 (192.168.2.177): Packet write failed OUT_OF_MEMORY errno=11**
-
-Could not allocate memory for JSON document! Requested 480 bytes, largest free heap block: 480 bytes
-
-[17:44:48]**[D][api.connection:1031]: Home Assistant 2023.8.4 (192.168.2.177): Connected successfully**
-[17:44:48]**[D][sgp4x:275]: Sensor has not collected enough samples yet. (37/90) VOC index is: 0**
-[17:44:48]**[W][api.connection:1127]: Home Assistant 2023.8.4 (192.168.2.177): Packet write failed OUT_OF_MEMORY errno=11**
-[17:44:48]**[D][api:102]: Accepted 192.168.2.177**
-[17:44:48]**[W][api.connection:083]: 192.168.2.177: Socket operation failed: HANDSHAKESTATE_SETUP_FAILED errno=11**

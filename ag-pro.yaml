@@ -13,37 +13,22 @@ esphome:
   name: "${devicename}"
   friendly_name: "${upper_devicename}"
   name_add_mac_suffix: true  # Set to false if you don't want part of the MAC address in the name
-  # libraries:
-  #   - uart=https://github.com/plerup/espsoftwareserial.git#6.17.1
-  #   - uart=https://github.com/plerup/espsoftwareserial.git#8.0.3
 
 esp8266:
   board: d1_mini
   restore_from_flash: true  # Used to store state of display config
-  # framework:
-  #   version: latest
-  #   platform_version: 4.2.0
 
 
 # Enable logging
 # https://esphome.io/components/logger.html
 logger:
   logs:
-  #   pmsx003: INFO  # PMS5003 is very chatty at default update interval and was causing reboots
     component: ERROR  # Hiding warning messages about component taking a long time https://github.com/esphome/issues/issues/4717
 
 # Enable Home Assistant API
 api:
   encryption:
     key: "P6MAGlGEBKIAfkX0/jQlAX+VrRYvXmNYNA51o9QEzgQ="  # TODO Remove for general shared file
-  # https://community.home-assistant.io/t/problem-calibrating-my-senseair-s8-sensor/360640
-  # services:
-  #   - service: sensair_background_calibrate
-  #     then:
-  #       - senseair.background_calibration: senseair_s8
-  #   - service: sensair_background_calibration_result
-  #     then:
-  #       - senseair.background_calibration_result: senseair_s8
 
 ota:
   password: "90b4b0458ae9cbe28eb9fc6bc67218d8"  # TODO Remove for general shared file
@@ -82,7 +67,6 @@ switch:
     # entity_category: config
 
 # https://www.esphome-devices.com/devices/AirGradient-DIY/
-# https://github.com/JacobMillward/airgradient_diy_pro_esphome/blob/main/airgradient_diy_pro.yaml
 
 uart:
   # https://esphome.io/components/uart.html#uart
@@ -100,9 +84,7 @@ i2c:
   # https://esphome.io/components/i2c.html
   sda: D2
   scl: D1
-  frequency: 100kHz
-  # frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
-  # frequency: 800kHz  # 400 still logged warning with 1 component [W][component:204]: Component sgp4x.sensor took a long time for an operation (0.06 s).
+  frequency: 400kHz  # Proposed fix for "Component took a long time for an operation" messages https://github.com/esphome/issues/issues/4717
 
 bme680_bsec:
   address: 0x77
@@ -278,17 +260,6 @@ binary_sensor:
 
 
 font:
-    # Font to use on the display
-    # Open Source font Liberation Sans by Red Hat
-    # https://www.dafont.com/liberation-sans.font
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
-  #   id: opensans_14
-  #   size: 14
-  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-  # - file: "gfonts://Red Hat Display"
-  #   id: testfont
-  #   size: 13
-  #   glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
   - file:
       type: gfonts
       family: Poppins
@@ -307,10 +278,6 @@ font:
     id: ubuntu
     size: 22
     glyphs: '!"%()+=,-_.:°0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz/µ³'
-# DM Mono text looks good, but numbers are variable thickness
-# Red Hat Display  Very acceptable.  Slight disortion but usable.  Light is better but weird height
-# Poppins - Not too bad.  Try one size smaller.  13 and light was almost too thin,  try 14 light
-# Ubuntu Mono - generally good
 
 display:
   # https://esphome.io/components/display/ssd1306.html
@@ -395,18 +362,6 @@ display:
             then:
               - display.page.show_next: oled_display
               - component.update: oled_display
-    # - id: airgradient_arduino
-      #   lambda: |-
-      #     it.printf(0, 0, id(poppins_light_12), "PM: %.0f", id(pm_2_5).state);
-      #     it.printf(64, 0, id(poppins_light_12), "CO2: %.0f", id(co2).state);
-      #     it.printf(0, 16, id(poppins_light_12), "TVOC: %.0f", id(voc).state);
-      #     it.printf(64, 16, id(poppins_light_12), "NOX: %.0f", id(nox).state);
-      #     if (id(display_in_f).state) {
-      #       it.printf(0, 32, id(poppins_light_12), "%.1f °F", id(temp).state*9/5+32);
-      #     } else {
-      #       it.printf(0, 32, id(poppins_light_12), "%.1f °C", id(temp).state);
-      #     }
-      #     it.printf(64, 32, id(poppins_light_12), "H: %.1f%%", id(humidity).state);
 
 
 button:
