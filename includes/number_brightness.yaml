@@ -1,5 +1,5 @@
-# https://esphome.io/components/number/template.html
   - platform: template
+    # https://esphome.io/components/number/template.html
     name: "LED Brightness %"
     icon: "mdi:lightbulb"
     id: led_brightness

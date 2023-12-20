@@ -1,7 +1,6 @@
-# Binary sensor to perform action when physical config button is pressed
-
-    # https://esphome.io/components/binary_sensor/index.html?highlight=on_multi_click
   - platform: gpio
+    # Binary sensor to perform action when physical config button is pressed
+    # https://esphome.io/components/binary_sensor/index.html?highlight=on_multi_click
     pin:
       number: D7
       mode: INPUT_PULLUP

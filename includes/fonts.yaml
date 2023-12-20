@@ -1,8 +1,5 @@
 font:
-    # Font to use on the display
-    # Open Source font Liberation Sans by Red Hat
-    # https://www.dafont.com/liberation-sans.font
-  # - file: "./fonts/liberation_sans/LiberationSans-Regular.ttf"
+  # Font to use on the display
   - file:
       type: gfonts
       family: Poppins

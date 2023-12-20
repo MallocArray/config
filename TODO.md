@@ -1,3 +1,5 @@
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-basic.yaml > output.yaml
+
 * [X] Look at keep_user_credentials for a basic config so users can flash and add their wifi creds to the captive portal
   https://github.com/esphome/esphome/pull/3813
 * [ ] Turn off display at certain times and turn back on
@@ -19,12 +21,24 @@
 
   * [X] https://esphome.io/guides/configuration-types#config-time
 * [ ] Test screen rotation for comment
-* [ ] Consider skip_initial for some sensors for reboot safety
-* [ ] [Sensor Component — ESPHome](https://esphome.io/components/sensor/#skip-initial)
+* [X] Consider skip_initial for some sensors for reboot safety
+* [X] [Sensor Component — ESPHome](https://esphome.io/components/sensor/#skip-initial)
 * [X] Remove encryption keys before going final
-* [ ] Should senseair update interval be default of 60s or leave at 30?
+* [X] Should senseair update interval be default of 60s or leave at 30?
 * [X] Hold button for CO2 calibration
 * [ ] software switches to enable/disable different display page types
 * [ ] Github action to build new versions
 
   * [ ] [esphome/build-action (github.com)](https://github.com/esphome/build-action)
+  * [ ] docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
+* [ ] Standardize font on AG Basic to match Pro
+* [ ] New main screen layout from other user
+
+  * [ ] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
+
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
+
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-basic.yaml > config/release-ag-basic-full.yaml
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-pro.yaml > config/release-ag-pro-full.yaml
+docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-open-air-co2.yaml > config/release-ag-open-air-co2-full.yaml

@@ -7,4 +7,3 @@
       name: "Humidity"
       id: humidity
     address: 0x44
-    heater_enabled: false  # Only enable if in conditions that may have high condensation

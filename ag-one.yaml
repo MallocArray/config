@@ -6,7 +6,7 @@
 substitutions:
   devicename: "airgradient-one"
   upper_devicename: "AG One"
-  ag_esphome_config_version: 0.2.0
+  ag_esphome_config_version: 0.2.1
 
 esphome:
   name: "${devicename}"
@@ -54,7 +54,7 @@ http_request:
 switch:
   - <<: !include includes/switch_safe_mode.yaml
   - <<: !include includes/switch_display_temp.yaml
-  # - <<: !include includes/switch_display_led.yaml
+  - <<: !include includes/switch_upload_airgradient.yaml
 
 uart:
   # https://esphome.io/components/uart.html#uart
@@ -70,14 +70,12 @@ uart:
 
 i2c:
   # https://esphome.io/components/i2c.html
-  sda: GPIO7
-  scl: GPIO6
+  sda: GPIO7 # Pin 21
+  scl: GPIO6 # Pin 20
   frequency: 400kHz  # 400kHz eliminates warnings about components taking a long time other than SGP40 component: https://github.com/esphome/issues/issues/4717
 
 sensor:
   - <<: !include includes/sensor_pms5003.yaml
-  # - <<: !include includes/sensor_pms5003_extended_life.yaml
-  # - <<: !include includes/sensor_pms5003_aiq.yaml  # Depends on the psm5003 sensor
   - <<: !include includes/sensor_aqi.yaml
   - <<: !include includes/sensor_s8_led.yaml
   - <<: !include includes/sensor_sht40.yaml

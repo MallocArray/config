@@ -1,5 +1,5 @@
-# Default interval of updating every second, but using an average over the last 30 seconds/readings
   - platform: pmsx003
+    # Default interval of updating every second, but using an average over the last 30 seconds/readings
     # PMS5003 https://esphome.io/components/sensor/pmsx003.html
     type: PMSX003
     uart_id: pms5003_uart

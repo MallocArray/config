@@ -1,4 +1,4 @@
-# Pin to notify external watchdog that activity is present
   - platform: gpio
+    # Pin to notify external watchdog that activity is present
     id: watchdog
     pin: GPIO2
