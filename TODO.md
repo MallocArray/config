@@ -32,6 +32,8 @@ docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome conf
   * [ ] [esphome/build-action (github.com)](https://github.com/esphome/build-action)
   * [ ] docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
 * [ ] Standardize font on AG Basic to match Pro
+
+  * [ ] Also make sure to enable switching between F and C with toggle switch
 * [ ] New main screen layout from other user
 
   * [ ] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
