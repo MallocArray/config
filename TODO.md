@@ -1,7 +1,7 @@
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-basic.yaml > output.yaml
 
-* [X] Look at keep_user_credentials for a basic config so users can flash and add their wifi creds to the captive portal
-  https://github.com/esphome/esphome/pull/3813
+[X]  Look at keep_user_credentials for a basic config so users can flash and add their wifi creds to the captive portal
+https://github.com/esphome/esphome/pull/3813
+
 * [ ] Turn off display at certain times and turn back on
 
   * [ ] https://esphome.io/components/time/index.html#time-on-time
@@ -26,7 +26,7 @@ docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome conf
 * [X] Remove encryption keys before going final
 * [X] Should senseair update interval be default of 60s or leave at 30?
 * [X] Hold button for CO2 calibration
-* [ ] software switches to enable/disable different display page types
+* [X] software switches to enable/disable different display page types
 * [ ] Github action to build new versions
 
   * [ ] [esphome/build-action (github.com)](https://github.com/esphome/build-action)
@@ -34,9 +34,9 @@ docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome conf
 * [ ] Standardize font on AG Basic to match Pro
 
   * [ ] Also make sure to enable switching between F and C with toggle switch
-* [ ] New main screen layout from other user
+* [X] New main screen layout from other user
 
-  * [ ] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
+  * [X] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
 
 docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
 

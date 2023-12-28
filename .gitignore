@@ -13,6 +13,7 @@
 /*
 !/includes
 !/reference_configs
+!/packages
 !.gitignore
 !/fonts/
 !*.yaml
