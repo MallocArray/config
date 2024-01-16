@@ -1,13 +1,11 @@
 # AirGradient Pro V3.3 - V4.2
 # https://www.airgradient.com/open-airgradient/instructions/overview/
 
-# Needs ESPHome 2023.7.0 or later
-
 substitutions:
-  devicename: "airgradient-pro-4-2"
-  upper_devicename: "AG Pro 4.2"
-  ag_esphome_config_version: 0.9.11
-  add_mac_suffix: "true"  # Must have quotes around value
+  name: "airgradient-pro-4-2"
+  friendly_name: "AG Pro 4.2"
+  config_version: 2.0.0
+  name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API
 api:  # Add encryption key as desired
@@ -27,7 +25,6 @@ wifi:
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
 
-
 packages:
   board: !include packages/airgradient_d1_mini_board.yaml
   pm_2.5: !include packages/sensor_pms5003.yaml
@@ -40,7 +37,6 @@ packages:
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-
 
 binary_sensor:
   - id: !extend config_button

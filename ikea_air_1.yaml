@@ -1,11 +1,11 @@
 # Reference for substitutions: https://github.com/ajfriesen/ESPHome-AirGradient/blob/main/air-gradient-pro-diy.yaml
 substitutions:
-  devicename: "ikea-air-1"
-  upper_devicename: "Ikea Air 1"
+  name: "ikea-air-1"
+  friendly_name: "Ikea Air 1"
 
 esphome:
-  name: "${devicename}"
-  friendly_name: "${upper_devicename}"
+  name: "${name}"
+  friendly_name: "${friendly_name}"
   platform: ESP8266
   board: d1_mini
 

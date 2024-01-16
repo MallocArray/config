@@ -1,7 +1,5 @@
-
-[X]  Look at keep_user_credentials for a basic config so users can flash and add their wifi creds to the captive portal
-https://github.com/esphome/esphome/pull/3813
-
+* [X] Look at keep_user_credentials for a basic config so users can flash and add their wifi creds to the captive portal
+  https://github.com/esphome/esphome/pull/3813
 * [ ] Turn off display at certain times and turn back on
 
   * [ ] https://esphome.io/components/time/index.html#time-on-time
@@ -20,7 +18,7 @@ https://github.com/esphome/esphome/pull/3813
 * [X] Try swapping large seconds for 'min' values
 
   * [X] https://esphome.io/guides/configuration-types#config-time
-* [ ] Test screen rotation for comment
+* [X] Test screen rotation for comment
 * [X] Consider skip_initial for some sensors for reboot safety
 * [X] [Sensor Component — ESPHome](https://esphome.io/components/sensor/#skip-initial)
 * [X] Remove encryption keys before going final
@@ -37,10 +35,35 @@ https://github.com/esphome/esphome/pull/3813
 * [X] New main screen layout from other user
 
   * [X] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
+* [X] esp32_improv and improv_serial
 
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
+  * [X] [https://esphome.io/guides/creators.html](https://esphome.io/guides/creators.html "https://esphome.io/guides/creators.html")
+  * [X] [Made for ESPHome — ESPHome](https://esphome.io/guides/made_for_esphome.html)
+* [ ] dashboard_import and project information
 
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-basic.yaml > config/release-ag-basic-full.yaml
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-pro.yaml > config/release-ag-pro-full.yaml
-docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome config release-ag-open-air-co2.yaml > config/release-ag-open-air-co2-full.yaml
+  * [ ] [https://esphome.io/guides/creators.html](https://esphome.io/guides/creators.html "https://esphome.io/guides/creators.html")
+* [X] Packages to use github URL instead of local files
+* [X] S8 ABC to a single switch that sets disable/enable instead of two separate buttons
+* [X] Update README to include screenshots of added features
+* [X] Update REAME to include mention of breaking changes in 1.0.0 for device name and CO2 sensor name chnage
+* [X] Script to generate full configs
+
+  * [ ] config/generate_full_config.sh
+
+```bash
+sudo rm config/.esphome/packages -rf
+```
+
+Without esp32_improv
+
+RAM:   [=         ]  11.8% (used 38572 bytes from 327680 bytes)
+
+Flash: [======    ]  63.4% (used 1163214 bytes from 1835008 bytes)
+
+With esp32_improv
+
+RAM:   [==        ]  17.8% (used 58164 bytes from 327680 bytes)
+Flash: [==========]  97.1% (used 1781260 bytes from 1835008 bytes)
+
+
+HARDWARE: ESP32C3 160MHz, 320KB RAM, 4MB Flash

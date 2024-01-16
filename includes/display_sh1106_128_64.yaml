@@ -69,8 +69,8 @@
         lambda: |-
           it.printf(0, 0, id(poppins_light), "ID:");
           it.printf(128, 0, id(poppins_light), TextAlign::TOP_RIGHT, "%s", get_mac_address().c_str());
-          it.printf(0, 21, id(poppins_light), "Config Ver: $ag_esphome_config_version");
-          it.printf(0, 42, id(poppins_light), "$upper_devicename");
+          it.printf(0, 21, id(poppins_light), "Config Ver: $config_version");
+          it.printf(0, 42, id(poppins_light), "$friendly_name");
 
     on_page_change:
       to: boot
