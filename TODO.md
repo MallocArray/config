@@ -49,6 +49,8 @@
 * [X] Script to generate full configs
 
   * [ ] config/generate_full_config.sh
+* [ ] LED lights to map to PM2.5 values
+* [ ] LED Brightness immediately after value change of slider instead of on evaluation of condition
 
 ```bash
 sudo rm config/.esphome/packages -rf
@@ -65,5 +67,50 @@ With esp32_improv
 RAM:   [==        ]  17.8% (used 58164 bytes from 327680 bytes)
 Flash: [==========]  97.1% (used 1781260 bytes from 1835008 bytes)
 
-
 HARDWARE: ESP32C3 160MHz, 320KB RAM, 4MB Flash
+
+
+
+
+[15:11:55]**[D][esp8266.preferences:238]: Saving preferences to flash...**
+[15:12:30]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 595 ms**
+[15:15:01]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 1445 ms**
+[15:17:30]**[W][http_request:086]: HTTP Request failed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Error: connection lost; Duration: 271 ms**
+[15:20:04]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 4660 ms**
+[15:22:30]**[W][http_request:086]: HTTP Request failed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Error: connection lost; Duration: 266 ms**
+[15:22:54]**[E][uart:015]: Reading from UART timed out at byte 8!**
+[15:22:54]**[W][senseair:024]: Reading data from SenseAir failed!**
+[15:23:54]**[W][senseair:030]: Invalid preamble from SenseAir! 30000ee0 014e7cfd fe040800 00**
+[15:25:03]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 3589 ms**
+[15:27:30]**[W][http_request:086]: HTTP Request failed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Error: connection lost; Duration: 270 ms**
+[15:29:54]**[E][uart:015]: Reading from UART timed out at byte 9!**
+[15:29:54]**[W][senseair:024]: Reading data from SenseAir failed!**
+[15:29:54]**[W][pmsx003:150]: PMSX003 length 0 doesn't match. Are you using the correct PMSX003 type?**
+[15:30:01]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 1291 ms**
+[15:30:54]**[W][senseair:030]: Invalid preamble from SenseAir! 38000760 01030046 2afe0408 00**
+[15:32:30]**[W][http_request:086]: HTTP Request failed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Error: connection lost; Duration: 268 ms**
+[15:35:01]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 719 ms**
+[15:37:29]**[W][pmsx003:169]: PMSX003 checksum mismatch! 0x172!=0x40EE**
+[15:37:30]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 585 ms**
+[15:40:00]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 633 ms**
+[15:42:31]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 774 ms**
+[15:42:54]**[E][uart:015]: Reading from UART timed out at byte 7!**
+[15:42:54]**[W][senseair:024]: Reading data from SenseAir failed!**
+[15:42:54]**[W][pmsx003:150]: PMSX003 length 0 doesn't match. Are you using the correct PMSX003 type?**
+[15:43:54]**[W][senseair:030]: Invalid preamble from SenseAir! 18800370 014efefe 04080000 00**
+[15:45:01]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 702 ms**
+[15:47:31]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 944 ms**
+[15:49:54]**[E][uart:015]: Reading from UART timed out at byte 10!**
+[15:49:54]**[W][senseair:024]: Reading data from SenseAir failed!**
+[15:50:04]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 4024 ms**
+[15:50:54]**[W][senseair:030]: Invalid preamble from SenseAir! 38000600 000102de c7e2fe04 08**
+
+
+
+
+How to maybe use the C3 and get usb logging:
+
+
+i *think*  you have to do than by running esphome from the command line, but as you're using c3 without usb-uart bridge i suspect you need to first run `esphome run troublesome-c3.yaml` with the usb-jtag/usb-cdc port for upload and then `esphome logs troublesome-c3.yaml` with the ftdi hooked up to uart to see if that gets esphome to decode it for you.
+
+(or if you're using esp-idf now then you can use  hardware_uart: USB_SERIAL_JTAG or  hardware_uart: USB_CDC and get away with just the run command).

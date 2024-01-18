@@ -54,3 +54,4 @@ esphome:
 http_request:
   # Used to support POST request to send data to AirGradient
   # https://esphome.io/components/http_request.html
+  timeout: 1s

@@ -1,9 +1,0 @@
-  # https://github.com/esphome/issues/issues/2444
-  - platform: template
-    name: SenseAir S8 Calibration
-    id: senseair_s8_calibrate_button
-    on_press:
-      then:
-        - senseair.background_calibration: senseair_s8
-        - delay: 70s
-        - senseair.background_calibration_result: senseair_s8

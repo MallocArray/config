@@ -45,7 +45,7 @@ packages:
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-  diagnostic: !include packages/diagnostic.yaml
+  diagnostic: !include packages/diagnostic_esp32.yaml
 
 binary_sensor:
   - id: !extend config_button
