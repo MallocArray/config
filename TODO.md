@@ -48,9 +48,11 @@
 * [X] Update REAME to include mention of breaking changes in 1.0.0 for device name and CO2 sensor name chnage
 * [X] Script to generate full configs
 
-  * [ ] config/generate_full_config.sh
+  * [X] config/generate_full_config.sh
 * [ ] LED lights to map to PM2.5 values
 * [ ] LED Brightness immediately after value change of slider instead of on evaluation of condition
+* [X] Outdoor temp/humidity compensation
+* [X] Fix AQI taking 50 minutes to populate
 
 ```bash
 sudo rm config/.esphome/packages -rf
@@ -68,9 +70,6 @@ RAM:   [==        ]  17.8% (used 58164 bytes from 327680 bytes)
 Flash: [==========]  97.1% (used 1781260 bytes from 1835008 bytes)
 
 HARDWARE: ESP32C3 160MHz, 320KB RAM, 4MB Flash
-
-
-
 
 [15:11:55]**[D][esp8266.preferences:238]: Saving preferences to flash...**
 [15:12:30]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 595 ms**
@@ -105,11 +104,7 @@ HARDWARE: ESP32C3 160MHz, 320KB RAM, 4MB Flash
 [15:50:04]**[D][http_request:099]: HTTP Request completed; URL: http://hw.airgradient.com/sensors/airgradient:f4bc8c/measures; Code: 200; Duration: 4024 ms**
 [15:50:54]**[W][senseair:030]: Invalid preamble from SenseAir! 38000600 000102de c7e2fe04 08**
 
-
-
-
 How to maybe use the C3 and get usb logging:
-
 
 i *think*  you have to do than by running esphome from the command line, but as you're using c3 without usb-uart bridge i suspect you need to first run `esphome run troublesome-c3.yaml` with the usb-jtag/usb-cdc port for upload and then `esphome logs troublesome-c3.yaml` with the ftdi hooked up to uart to see if that gets esphome to decode it for you.
 

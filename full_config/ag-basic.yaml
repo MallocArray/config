@@ -1,7 +1,7 @@
 substitutions:
   name: ag-basic
   friendly_name: AG Basic
-  config_version: 2.0.0
+  config_version: 2.0.1
   name_add_mac_suffix: 'false'
 esphome:
   name: ag-basic
@@ -9,7 +9,7 @@ esphome:
   name_add_mac_suffix: false
   project:
     name: mallocarray.airgradient
-    version: 2.0.0
+    version: 2.0.1
   min_version: 2023.12.0
   on_boot:
   - priority: 200.0

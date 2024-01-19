@@ -1,7 +1,7 @@
 substitutions:
   name: ag-one
   friendly_name: AG One
-  config_version: 2.0.0
+  config_version: 2.0.1
   name_add_mac_suffix: 'false'
 esphome:
   name: ag-one
@@ -9,7 +9,7 @@ esphome:
   name_add_mac_suffix: false
   project:
     name: mallocarray.airgradient
-    version: 2.0.0
+    version: 2.0.1
   min_version: 2023.12.0
   on_boot:
   - priority: 200.0
@@ -49,7 +49,7 @@ logger:
     component: ERROR
   tx_buffer_size: 512
   deassert_rts_dtr: false
-  hardware_uart: UART0
+  hardware_uart: USB_CDC
   level: DEBUG
 captive_portal: {}
 uart:
@@ -1002,7 +1002,7 @@ display:
     lambda: !lambda |-
       it.printf(0, 0, id(open_sans_14), "ID:");
       it.printf(128, 0, id(open_sans_14), TextAlign::TOP_RIGHT, "%s", get_mac_address().c_str());
-      it.printf(0, 21, id(open_sans_14), "Config Ver: 2.0.0");
+      it.printf(0, 21, id(open_sans_14), "Config Ver: 2.0.1");
       it.printf(0, 42, id(open_sans_14), "AG One");
   - id: summary1
     lambda: !lambda |-
@@ -1422,9 +1422,9 @@ binary_sensor:
     then:
     - logger.log:
         format: Toggling display betwen C and F
-        level: DEBUG
-        tag: main
         args: []
+        tag: main
+        level: DEBUG
     - switch.toggle:
         id: display_in_f
     invalid_cooldown: 1s
@@ -1437,9 +1437,9 @@ binary_sensor:
     then:
     - logger.log:
         format: Starting manual CO2 calibration
-        level: DEBUG
-        tag: main
         args: []
+        tag: main
+        level: DEBUG
     - senseair.background_calibration:
         id: senseair_s8
     - delay: 70s

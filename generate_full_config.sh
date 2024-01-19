@@ -11,4 +11,10 @@ function generate_full_config() {
 generate_full_config "release-ag-one.yaml"
 generate_full_config "release-ag-pro.yaml"
 generate_full_config "release-ag-open-air-o-1pst.yaml"
+generate_full_config "release-ag-open-air-o-1ppt.yaml"
 generate_full_config "release-ag-basic.yaml"
+
+
+for file in release-*; do
+    mv -- "full_config/$file" "full_config/${file#release-}"
+done
