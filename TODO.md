@@ -55,7 +55,7 @@
 * [X] Fix AQI taking 50 minutes to populate
 
 ```bash
-sudo rm config/.esphome/packages -rf
+sudo rm .esphome/packages -rf
 ```
 
 Without esp32_improv

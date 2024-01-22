@@ -209,7 +209,7 @@ sensor:
   icon: mdi:air-filter
   accuracy_decimals: 0
   filters:
-  - skip_initial: 10
+  - skip_initial: 1
   lambda: !lambda |-
     // https://en.wikipedia.org/wiki/Air_quality_index#Computing_the_AQI
     // Borrowed from https://github.com/kylemanna/sniffer/blob/master/esphome/sniffer_common.yaml
