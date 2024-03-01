@@ -109,3 +109,24 @@ How to maybe use the C3 and get usb logging:
 i *think*  you have to do than by running esphome from the command line, but as you're using c3 without usb-uart bridge i suspect you need to first run `esphome run troublesome-c3.yaml` with the usb-jtag/usb-cdc port for upload and then `esphome logs troublesome-c3.yaml` with the ftdi hooked up to uart to see if that gets esphome to decode it for you.
 
 (or if you're using esp-idf now then you can use  hardware_uart: USB_SERIAL_JTAG or  hardware_uart: USB_CDC and get away with just the run command).
+
+Fonts to try:
+
+# Comfortaa
+
+Bold on large letters looks good.  TVOC letters need a bit smaller when bolded
+
+Chakra Petch
+
+
+# Josefin Sans
+
+
+Noto Sans Display
+
+- Even spacing. A bit less impactful but might be cleaner.  TVOC is a bit large, needs down one size
+-
+
+ADLaM Display
+
+- Looks good in larger letters, but smaller ones are hard to
