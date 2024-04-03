@@ -3,7 +3,7 @@ sensor:
   - platform: pmsx003
     # Default interval of updating every second, but using an average over the last 30 seconds/readings
     # PMS5003T with temperature and humidity https://esphome.io/components/sensor/pmsx003.html
-    type: PMS5003T  # ! Don't forget to change this back to T
+    type: PMS5003T
     uart_id: senseair_s8_uart
     pm_2_5:
       name: "PM 2.5 (2)"
