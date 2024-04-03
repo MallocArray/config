@@ -35,23 +35,23 @@ packages:
   temp_humidity: !include packages/sensor_sht40.yaml
   tvoc: !include packages/sensor_sgp41.yaml
   display: !include packages/display_sh1106_single_page.yaml
-  # airgradient_api: !include packages/airgradient_api_d1_mini.yaml
+  airgradient_api: !include packages/airgradient_api_d1_mini.yaml
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-  diagnostic: !include packages/diagnostic_esp8266.yaml
+  # diagnostic: !include packages/diagnostic_esp8266.yaml
 
 binary_sensor:
   - id: !extend config_button
     pin:
       number: D7
 
-logger:
-  logs:
-    component: ERROR
-    pmsx003: INFO
-    senseair: INFO
-    # sensor: INFO
-    sgp4x: INFO
-    http_request: DEBUG
+# logger:
+#   logs:
+#     component: ERROR
+#     pmsx003: INFO
+#     senseair: DEBUG
+#     # sensor: INFO
+#     sgp4x: INFO
+#     http_request: INFO

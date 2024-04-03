@@ -35,8 +35,8 @@ packages:
   co2: !include packages/sensor_s8.yaml
   temp_humidity: !include packages/sensor_sht40.yaml
   tvoc: !include packages/sensor_sgp41.yaml
-  # display: !include packages/display_sh1106_single_page.yaml
-  display: !include packages/display_sh1106_multi_page.yaml
+  display: !include packages/display_sh1106_single_page.yaml
+  # display: !include packages/display_sh1106_multi_page.yaml
   led: !include packages/led.yaml
   led_co2: !include packages/led_co2.yaml
   airgradient_api: !include packages/airgradient_api_esp32-c3.yaml
