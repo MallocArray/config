@@ -38,14 +38,16 @@ packages:
   display: !include packages/display_sh1106_single_page.yaml
   # display: !include packages/display_sh1106_multi_page.yaml
   led: !include packages/led.yaml
-  led_co2: !include packages/led_co2.yaml
-  airgradient_api: !include packages/airgradient_api_esp32-c3.yaml
+  # led_co2: !include packages/led_co2.yaml
+  # led_co2: !include packages/led_pm25.yaml
+  led_co2: !include packages/led_combo.yaml
+  # airgradient_api: !include packages/airgradient_api_esp32-c3.yaml
   hardware_watchdog: !include packages/watchdog.yaml
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-  diagnostic: !include packages/diagnostic_esp32.yaml
+  # diagnostic: !include packages/diagnostic_esp32.yaml
 
 binary_sensor:
   - id: !extend config_button

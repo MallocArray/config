@@ -1,0 +1,245 @@
+# Combo LED bar
+# Left 5 LEDs indicate CO2
+# Middle 5 LEDs indicate PM2
+# Far right LED indicates TVOC
+interval:
+  - interval: 5s
+    # Set last addressable LED to color based on CO2 values
+    then:
+      - if:
+          condition:
+            light.is_on: led_strip
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(co2).state <= 1000;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 0%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(co2).state > 1000 && id(co2).state <= 1500;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 100%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(co2).state > 1500 && id(co2).state <= 2000 ;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 100%
+                      green: 70%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(co2).state > 2000 && id(co2).state <= 3000;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 100%
+                      green: 0%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(co2).state > 3000 && id(co2).state <= 4000;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 60%
+                      green: 0%
+                      blue: 60%
+            - if:
+                condition:
+                  lambda: 'return id(co2).state > 4000;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 40%
+                      green: 0%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return (isnan(id(co2).state));'  # No data from sensor yet
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 0
+                      range_to: 4
+                      red: 0%
+                      green: 0%
+                      blue: 0%
+
+            # PM2.5 LEDs
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state <= 5;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 0%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state > 5 && id(pm_2_5).state <= 10;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 100%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state > 10 && id(pm_2_5).state <= 35;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 100%
+                      green: 70%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state > 35 && id(pm_2_5).state <= 55;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 100%
+                      green: 0%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state > 55 && id(pm_2_5).state <= 200;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 60%
+                      green: 0%
+                      blue: 60%
+            - if:
+                condition:
+                  lambda: 'return id(pm_2_5).state > 200;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 5
+                      range_to: 9
+                      red: 40%
+                      green: 0%
+                      blue: 0%
+
+
+# TVOC
+            - if:
+                condition:
+                  lambda: 'return id(voc).state >= 95 && id(voc).state <= 105;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 0%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(voc).state > 105 && id(voc).state <= 200;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 100%
+                      green: 100%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(voc).state > 200;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 100%
+                      green: 0%
+                      blue: 0%
+            - if:
+                condition:
+                  lambda: 'return id(voc).state < 95 && id(voc).state >= 50;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 0%
+                      green: 100%
+                      blue: 100%
+            - if:
+                condition:
+                  lambda: 'return id(voc).state < 50;'
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 0%
+                      green: 0%
+                      blue: 100%
+            - if:
+                condition:
+                  lambda: 'return (isnan(id(voc).state));'  # No data from sensor yet
+                then:
+                  - light.addressable_set:
+                      id: led_strip
+                      color_brightness: !lambda 'return id(led_brightness).state / 100.0;'
+                      range_from: 10
+                      range_to: 10
+                      red: 0%
+                      green: 0%
+                      blue: 0%

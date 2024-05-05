@@ -8,7 +8,7 @@ interval:
           then:
             - if:
                 condition:
-                  lambda: 'return id(co2).state < 800;'
+                  lambda: 'return id(co2).state <= 800;'
                 then:
                   - light.turn_on:
                       id: led_strip
@@ -18,7 +18,7 @@ interval:
                       blue: 0%
             - if:
                 condition:
-                  lambda: 'return id(co2).state >= 800 && id(co2).state < 1000;'
+                  lambda: 'return id(co2).state > 800 && id(co2).state <= 1000;'
                 then:
                   - light.turn_on:
                       id: led_strip
@@ -28,7 +28,7 @@ interval:
                       blue: 0%
             - if:
                 condition:
-                  lambda: 'return id(co2).state >= 1000 && id(co2).state < 1500;'
+                  lambda: 'return id(co2).state > 1000 && id(co2).state <= 1500;'
                 then:
                   - light.turn_on:
                       id: led_strip
@@ -38,7 +38,7 @@ interval:
                       blue: 0%
             - if:
                 condition:
-                  lambda: 'return id(co2).state >= 1500 && id(co2).state < 2000;'
+                  lambda: 'return id(co2).state > 1500 && id(co2).state <= 2000;'
                 then:
                   - light.turn_on:
                       id: led_strip
@@ -48,7 +48,7 @@ interval:
                       blue: 0%
             - if:
                 condition:
-                  lambda: 'return id(co2).state >= 2000 && id(co2).state < 3000;'
+                  lambda: 'return id(co2).state > 2000 && id(co2).state <= 3000;'
                 then:
                   - light.turn_on:
                       id: led_strip
@@ -58,7 +58,7 @@ interval:
                       blue: 60%
             - if:
                 condition:
-                  lambda: 'return id(co2).state >= 3000 && id(co2).state < 10000;'
+                  lambda: 'return id(co2).state > 3000 && id(co2).state <= 10000;'
                 then:
                   - light.turn_on:
                       id: led_strip
