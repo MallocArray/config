@@ -23,12 +23,3 @@ number:
     optimistic: true
     restore_value: true
     mode: slider
-    # set_action:
-    #   - if:
-    #       condition:
-    #         light.is_on: led_strip
-    #       then:
-    #         - light.turn_on:
-    #             # Unreliable in adjusting brightness immediately.  Sometimes does the opposite or completely random
-    #             id: led_strip
-    #             brightness: !lambda 'return id(led_brightness).state / 100.0;'
