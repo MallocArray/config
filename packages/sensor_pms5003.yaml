@@ -8,33 +8,34 @@ sensor:
       name: "PM 2.5"
       id: pm_2_5
       device_class: pm25  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
+      # filters:
+      #   - sliding_window_moving_average:
+      #       window_size: 30
+      #       send_every: 30
     pm_1_0:
       name: "PM 1.0"
       id: pm_1_0
       device_class: pm1  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
+      # filters:
+      #   - sliding_window_moving_average:
+      #       window_size: 30
+      #       send_every: 30
     pm_10_0:
       name: "PM 10.0"
       id: pm_10_0
       device_class: pm10  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
+      # filters:
+      #   - sliding_window_moving_average:
+      #       window_size: 30
+      #       send_every: 30
     pm_0_3um:
       name: "PM 0.3"
       id: pm_0_3um
       filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
+        # - sliding_window_moving_average:
+        #     window_size: 30
+        #     send_every: 30
+    update_interval: 30s
 
 
   - platform: template
