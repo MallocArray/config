@@ -45,18 +45,36 @@
 * [X] Packages to use github URL instead of local files
 * [X] S8 ABC to a single switch that sets disable/enable instead of two separate buttons
 * [X] Update README to include screenshots of added features
-* [X] Update REAME to include mention of breaking changes in 1.0.0 for device name and CO2 sensor name chnage
+* [X] Update REAdME to include mention of breaking changes in 1.0.0 for device name and CO2 sensor name change
 * [X] Script to generate full configs
 
   * [X] config/generate_full_config.sh
-* [ ] LED lights to map to PM2.5 values
-* [ ] LED Brightness immediately after value change of slider instead of on evaluation of condition
+* [X] LED lights to map to PM2.5 values
+* [X] LED Brightness immediately after value change of slider instead of on evaluation of condition
 * [X] Outdoor temp/humidity compensation
 * [X] Fix AQI taking 50 minutes to populate
+* [ ] Try removing Captive Portal to see how much memory is freed up and consider moving to separate package
+* [ ] Remove Font characters not needed.  Only numbers and nA for the larger ones and identify other needed characters. Monitor memory usage
+* [ ] Factory reset all devices and see if memory changes
+* [ ] Add commented out lines for extended life options and SHT3x for easier identification
 
 ```bash
 sudo rm .esphome/packages -rf
 ```
+
+
+[ApiClient] Info: Post uri: http://hw.airgradient.com/sensors/airgradient:84fce6025638/measures
+[ApiClient] Info: Post data: {"wifi":-58,"rco2":787,"pm01":0,"pm02":0,"pm10":0,"pm003Count":168,"atmp":20.63,"rhum":53,"tvocIndex":0,"tvocRaw":31160,"noxIndex":0,"noxRaw":17253,"bootCount":0}
+ESP_ERR_NVS_NOT_ENOUGH_SPACE
+
+
+Seeing devices reboot with reason:
+Timer Group 0 Watch Dog Reset Digital Core
+At the same time, devices with the official firmware are giving purple indicator lights and asking to be added to the dashboard again, so the dashboard is not available fully
+
+ESP32:
+Seeing Heap Free dip down below 160,000 or 175kb
+
 
 Without esp32_improv
 

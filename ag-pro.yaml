@@ -4,16 +4,16 @@
 substitutions:
   name: "ag-pro"
   friendly_name: "AG Pro"
-  config_version: 2.0.1
+  config_version: 2.0.5
   name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API
 api:
   encryption:
-    key: "P6MAGlGEBKIAfkX0/jQlAX+VrRYvXmNYNA51o9QEzgQ="  # TODO Remove for general shared file
+    key: "P6MAGlGEBKIAfkX0/jQlAX+VrRYvXmNYNA51o9QEzgQ="
 
 ota:
-  password: "90b4b0458ae9cbe28eb9fc6bc67218d8"  # TODO Remove for general shared file
+  password: "90b4b0458ae9cbe28eb9fc6bc67218d8"
 
 wifi:
   ssid: !secret wifi_ssid

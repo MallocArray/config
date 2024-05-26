@@ -4,7 +4,7 @@
 substitutions:
   name: "ag-one"
   friendly_name: "AG One"
-  config_version: 2.0.1
+  config_version: 2.0.5
   name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API
@@ -41,15 +41,24 @@ packages:
   # led_co2: !include packages/led_co2.yaml
   # led_pm25: !include packages/led_pm25.yaml
   led_combo: !include packages/led_combo.yaml
-  # airgradient_api: !include packages/airgradient_api_esp32-c3.yaml
+  airgradient_api: !include packages/airgradient_api_esp32-c3.yaml
   hardware_watchdog: !include packages/watchdog.yaml
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-  # diagnostic: !include packages/diagnostic_esp32.yaml
+  diagnostic: !include packages/diagnostic_esp32.yaml
 
 binary_sensor:
   - id: !extend config_button
     pin:
       ignore_strapping_warning: true  # Acknowledging that this is a strapping pin and should not have external pullup/down resistors  https://esphome.io/guides/faq.html#why-am-i-getting-a-warning-about-strapping-pins
+
+logger:
+  logs:
+    component: ERROR
+    pmsx003: INFO
+    senseair: DEBUG
+    sensor: INFO
+    sgp4x: INFO
+    http_request: INFO

@@ -4,7 +4,7 @@
 substitutions:
   name: "airgradient-pro-4-2"
   friendly_name: "AG Pro 4.2"
-  config_version: 2.0.1
+  config_version: 2.0.5
   name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API
@@ -40,18 +40,18 @@ packages:
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
   safe_mode: !include packages/switch_safe_mode.yaml
-  # diagnostic: !include packages/diagnostic_esp8266.yaml
+  diagnostic: !include packages/diagnostic_esp8266.yaml
 
 binary_sensor:
   - id: !extend config_button
     pin:
       number: D7
 
-# logger:
-#   logs:
-#     component: ERROR
-#     pmsx003: INFO
-#     senseair: DEBUG
-#     # sensor: INFO
-#     sgp4x: INFO
-#     http_request: INFO
+logger:
+  logs:
+    component: ERROR
+    pmsx003: INFO
+    senseair: DEBUG
+    # sensor: INFO
+    sgp4x: INFO
+    http_request: INFO
