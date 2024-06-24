@@ -4,14 +4,17 @@
 substitutions:
   name: "ag-basic"
   friendly_name: "AG Basic"
-  config_version: 2.0.5
+  config_version: 2.0.6
   name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API
 api:
   password: ""
+
 ota:
+  platform: esphome
   password: ""
+
 wifi:
   # https://esphome.io/components/wifi.html
   ssid: !secret wifi_ssid
@@ -23,11 +26,11 @@ wifi:
     subnet: 255.255.255.0
     dns1: 192.168.2.1
     dns2: 4.2.2.2
-  # Enable fallback hotspot (captive portal) in case wifi connection fails
-  ap:
+
 
 packages:
   board: !include packages/airgradient_d1_mini_board.yaml
+  # captive_portal: !include packages/captive_portal.yaml
   pm_2.5: !include packages/sensor_pms5003.yaml
   co2: !include packages/sensor_s8.yaml
   temp_humidity: !include packages/sensor_sht30.yaml
@@ -35,4 +38,4 @@ packages:
   airgradient_api: !include packages/airgradient_api_d1_mini_no_sgp41.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
-  safe_mode: !include packages/switch_safe_mode.yaml
+  diagnostic: !include packages/diagnostic_esp8266.yaml
