@@ -1,0 +1,21 @@
+{
+    "wifi": -47,
+    "serialno": "84fce6025638",
+    "rco2": 952,
+    "pm01": 0,
+    "pm02": 1,
+    "pm10": 1,
+    "pm003Count": 186,
+    "atmp": 21.19,
+    "atmpCompensated": 21.19,
+    "rhum": 50,
+    "rhumCompensated": 50,
+    "tvocIndex": 111,
+    "tvocRaw": 31049,
+    "noxIndex": 1,
+    "noxRaw": 15852,
+    "bootCount": 114,
+    "ledMode": "co2",
+    "firmware": "3.1.1",
+    "model": "I-9PSL"
+}

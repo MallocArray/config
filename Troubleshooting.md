@@ -15,3 +15,12 @@ Multiple reboots
 Test 2:
 
 Trying to remove the Upload package which saves on space from no http_request and json packages
+
+
+
+
+
+
+
+
+[12:57:47][W][http_request.arduino:058]: Using HTTP on Arduino version >= 3.1 is **very** slow. Consider setting framework version to 3.0.2 in your YAML, or use HTTPS

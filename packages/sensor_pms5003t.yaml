@@ -41,6 +41,7 @@ sensor:
       icon: "mdi:thermometer"
       filters:
           # https://forum.airgradient.com/t/outdoor-temperature-and-humidity-reading-correction/1544/19
+          # https://www.airgradient.com/documentation/correction-algorithms/
         - lambda: !lambda |-
             if (x < 10.0) return (x * 1.327) - 6.738;
             return (x * 1.181) - 5.113;
@@ -52,7 +53,7 @@ sensor:
       id: humidity
       icon: "mdi:water-percent"
       filters:
-          # Compensation algorithm from AirGradient's research 2024-02-29
+          # https://www.airgradient.com/documentation/correction-algorithms/
           # Ensuring max is 100% as calculation can exceed
         - lambda: |-
             float result = x * 1.259f + 7.34f;
@@ -62,6 +63,24 @@ sensor:
             window_size: 30
             send_every: 30
 
+
+  - platform: copy
+    source_id: temp
+    name: temp_raw
+    disabled_by_default: true
+    filters:
+      - sliding_window_moving_average:
+          window_size: 30
+          send_every: 30
+
+  - platform: copy
+    source_id: humidity
+    name: humidity_raw
+    disabled_by_default: true
+    filters:
+      - sliding_window_moving_average:
+          window_size: 30
+          send_every: 30
 
   - platform: template
     # Depends on another sensor providing an ID of pm_2_5 such as a pms5003

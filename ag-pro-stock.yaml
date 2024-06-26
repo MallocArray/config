@@ -4,7 +4,6 @@
 substitutions:
   name: "airgradient-pro-4-2"
   friendly_name: "AG Pro 4.2"
-  config_version: 2.0.5
   name_add_mac_suffix: "true"  # Must have quotes around value
 
 # Enable Home Assistant API

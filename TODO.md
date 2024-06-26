@@ -53,20 +53,30 @@
 * [X] LED Brightness immediately after value change of slider instead of on evaluation of condition
 * [X] Outdoor temp/humidity compensation
 * [X] Fix AQI taking 50 minutes to populate
-* [ ] Try removing Captive Portal to see how much memory is freed up and consider moving to separate package
+* [X] Try removing Captive Portal to see how much memory is freed up and consider moving to separate package
 * [ ] Remove Font characters not needed.  Only numbers and nA for the larger ones and identify other needed characters. Monitor memory usage
 * [ ] Factory reset all devices and see if memory changes
-* [ ] Add commented out lines for extended life options and SHT3x for easier identification
+* [X] Add commented out lines for extended life options and SHT3x for easier identification
+* [ ] Try out ESP-IDF after http_request changes https://esphome.io/components/esp32.html#esp-idf-framework
+* [ ] Add raw temp handling in API JSON block for outdoor monitors and decide what to do with indoor monitors
+* [ ] Add PM2.5 correction from EPA and add an uncorrected package
 
 ```bash
 sudo rm .esphome/packages -rf
 ```
 
+Reduce memory footprint
+
+AG Basic
+
+| col1     | Standard | Remove Captive Portal | Remove AP from wifi and captive | Only removing glyphs |
+| -------- | -------- | --------------------- | ------------------------------- | -------------------- |
+| AG Basic | 22,100   | 22,700                | 22,776                          | 22,088 (No change)   |
+|          |          |                       |                                 |                      |
 
 [ApiClient] Info: Post uri: http://hw.airgradient.com/sensors/airgradient:84fce6025638/measures
 [ApiClient] Info: Post data: {"wifi":-58,"rco2":787,"pm01":0,"pm02":0,"pm10":0,"pm003Count":168,"atmp":20.63,"rhum":53,"tvocIndex":0,"tvocRaw":31160,"noxIndex":0,"noxRaw":17253,"bootCount":0}
 ESP_ERR_NVS_NOT_ENOUGH_SPACE
-
 
 Seeing devices reboot with reason:
 Timer Group 0 Watch Dog Reset Digital Core
@@ -74,7 +84,6 @@ At the same time, devices with the official firmware are giving purple indicator
 
 ESP32:
 Seeing Heap Free dip down below 160,000 or 175kb
-
 
 Without esp32_improv
 
@@ -136,9 +145,7 @@ Bold on large letters looks good.  TVOC letters need a bit smaller when bolded
 
 Chakra Petch
 
-
 # Josefin Sans
-
 
 Noto Sans Display
 

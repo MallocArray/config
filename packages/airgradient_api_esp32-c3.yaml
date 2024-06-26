@@ -21,7 +21,9 @@ interval:
                 pm10: !lambda return to_string(id(pm_10_0).state);
                 pm003Count: !lambda return to_string(id(pm_0_3um).state);
                 atmp: !lambda return to_string(id(temp).state);
+                # atmpCompensated:  # To be filled out
                 rhum: !lambda return to_string(id(humidity).state);
+                # rhumCompensated:  # To be filled out
                 tvocIndex: !lambda return to_string(id(voc).state);
                 # tvocRaw:
                 noxIndex: !lambda return to_string(id(nox).state);
@@ -57,3 +59,5 @@ esphome:
 http_request:
   # Used to support POST request to send data to AirGradient
   # https://esphome.io/components/http_request.html
+  verify_ssl: false  # Must be explicityly set to false when using Arduino framework
+  watchdog_timeout: 30s  # Slow response from API server can cause watchdog to reboot device
