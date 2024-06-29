@@ -1,6 +1,6 @@
 sensor:
   - platform: pmsx003
-    # Default interval of updating every second, but using an average over the last 30 seconds/readings
+    # Default interval of updating every second, but changing to 30 seconds to extend life but keep fan spinning
     # PMS5003T with temperature and humidity https://esphome.io/components/sensor/pmsx003.html
     type: PMS5003T
     uart_id: pms5003_uart
@@ -8,33 +8,17 @@ sensor:
       name: "PM 2.5"
       id: pm_2_5
       device_class: pm25  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     pm_1_0:
       name: "PM 1.0"
       id: pm_1_0
       device_class: pm1  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     pm_10_0:
       name: "PM 10.0"
       id: pm_10_0
       device_class: pm10  # Added to report properly to HomeKit
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     pm_0_3um:
       name: "PM 0.3"
       id: pm_0_3um
-      filters:
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     temperature:
       name: "Temperature"
       id: temp
@@ -45,9 +29,6 @@ sensor:
         - lambda: !lambda |-
             if (x < 10.0) return (x * 1.327) - 6.738;
             return (x * 1.181) - 5.113;
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
     humidity:
       name: "Humidity"
       id: humidity
@@ -59,34 +40,24 @@ sensor:
             float result = x * 1.259f + 7.34f;
             if (result > 100) return 100;
             return result;
-        - sliding_window_moving_average:
-            window_size: 30
-            send_every: 30
-
+    update_interval: 30s
 
   - platform: copy
     source_id: temp
     name: temp_raw
     disabled_by_default: true
-    filters:
-      - sliding_window_moving_average:
-          window_size: 30
-          send_every: 30
 
   - platform: copy
     source_id: humidity
     name: humidity_raw
     disabled_by_default: true
-    filters:
-      - sliding_window_moving_average:
-          window_size: 30
-          send_every: 30
 
   - platform: template
     # Depends on another sensor providing an ID of pm_2_5 such as a pms5003
     name: "PM 2.5 AQI"
     id: pm_2_5_aqi
     update_interval: 5 min
+    device_class: aqi
     unit_of_measurement: "AQI"
     icon: "mdi:air-filter"
     accuracy_decimals: 0
