@@ -13,6 +13,7 @@ api:
     key: "gboXOOd9k6ryLjaSN4WPwvwRoBf6JMNpiLygKohTMbU="
 
 ota:
+  platform: esphome
   password: "875c2c3276b9c1fa9d1eae6702ab3eac"
 
 wifi:
@@ -28,15 +29,17 @@ captive_portal:
 
 # 1wire DS18b20
 # https://esphome.io/components/sensor/dallas.html
-dallas:
-  - pin: D3
+one_wire:
+  - platform: gpio
+    pin: D3
 
 # Individual sensors
 sensor:
- - platform: dallas
+ - platform: dallas_temp
    address: 0xf83c01e076046728
    name: "hvac_air_in"
- - platform: dallas
+
+ - platform: dallas_temp
    address: 0x823c01e076087728
    name: "hvac_air_out"
 

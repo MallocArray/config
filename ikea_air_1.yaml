@@ -33,6 +33,7 @@ logger:
 api:
 
 ota:
+  platform: esphome
 
 # https://style.oversubstance.net/2021/08/diy-use-an-ikea-vindriktning-air-quality-sensor-in-home-assistant-with-esphome/
 # https://community.home-assistant.io/t/ikea-vindriktning-air-quality-sensor/324599/12
