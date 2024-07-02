@@ -1,7 +1,4 @@
 ---
-# Impliments PM2.5 correction algorithm supported by AirGradient from EPA
-# https://www.airgradient.com/documentation/correction-algorithms/
-# https://document.airnow.gov/airnow-fire-and-smoke-map-questions-and-answers.pdf
 sensor:
   - platform: pmsx003
     # Default interval of updating every second, but changing to 30 seconds to extend life but keep fan spinning
