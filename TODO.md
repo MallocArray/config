@@ -29,9 +29,9 @@
 
   * [ ] [esphome/build-action (github.com)](https://github.com/esphome/build-action)
   * [ ] docker run -it -v /home/pi/docker/esphome/config:/config:rw esphome/esphome esphome config release-ag-one.yaml > config/release-ag-one-full.yaml
-* [ ] Standardize font on AG Basic to match Pro
+* [X] Standardize font on AG Basic to match Pro
 
-  * [ ] Also make sure to enable switching between F and C with toggle switch
+  * [X] Also make sure to enable switching between F and C with toggle switch
 * [X] New main screen layout from other user
 
   * [X] [AirGradient One - Customized MallocArray ESPHome Display - Open AirGradient](https://forum.airgradient.com/t/airgradient-one-customized-mallocarray-esphome-display/1328)
@@ -39,9 +39,9 @@
 
   * [X] [https://esphome.io/guides/creators.html](https://esphome.io/guides/creators.html "https://esphome.io/guides/creators.html")
   * [X] [Made for ESPHome — ESPHome](https://esphome.io/guides/made_for_esphome.html)
-* [ ] dashboard_import and project information
+* [X] dashboard_import and project information
 
-  * [ ] [https://esphome.io/guides/creators.html](https://esphome.io/guides/creators.html "https://esphome.io/guides/creators.html")
+  * [X] [https://esphome.io/guides/creators.html](https://esphome.io/guides/creators.html "https://esphome.io/guides/creators.html")
 * [X] Packages to use github URL instead of local files
 * [X] S8 ABC to a single switch that sets disable/enable instead of two separate buttons
 * [X] Update README to include screenshots of added features
@@ -58,8 +58,10 @@
 * [ ] Factory reset all devices and see if memory changes
 * [X] Add commented out lines for extended life options and SHT3x for easier identification
 * [ ] Try out ESP-IDF after http_request changes https://esphome.io/components/esp32.html#esp-idf-framework
-* [ ] Add raw temp handling in API JSON block for outdoor monitors and decide what to do with indoor monitors
-* [ ] Add PM2.5 correction from EPA and add an uncorrected package
+* [X] Add raw temp handling in API JSON block for outdoor monitors and decide what to do with indoor monitors
+* [X] Add PM2.5 correction from EPA and add an uncorrected package
+* [ ] Font smoothing in the font/display option
+* [ ] Test HTTPS for API upload
 
 ```bash
 sudo rm .esphome/packages -rf
