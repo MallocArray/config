@@ -61,7 +61,7 @@
 * [X] Add raw temp handling in API JSON block for outdoor monitors and decide what to do with indoor monitors
 * [X] Add PM2.5 correction from EPA and add an uncorrected package
 * [ ] Font smoothing in the font/display option
-* [ ] Test HTTPS for API upload
+* [X] Test HTTPS for API upload
 
 ```bash
 sudo rm .esphome/packages -rf
