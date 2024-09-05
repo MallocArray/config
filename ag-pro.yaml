@@ -38,6 +38,7 @@ packages:
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
+  diagnostic: !include packages/diagnostic_esp8266.yaml
 
 binary_sensor:
   - id: !extend config_button
