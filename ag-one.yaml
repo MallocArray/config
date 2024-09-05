@@ -53,11 +53,11 @@ binary_sensor:
     pin:
       ignore_strapping_warning: true  # Acknowledging that this is a strapping pin and should not have external pullup/down resistors  https://esphome.io/guides/faq.html#why-am-i-getting-a-warning-about-strapping-pins
 
-logger:
-  logs:
-    component: ERROR
-    pmsx003: INFO
-    senseair: DEBUG
-    sensor: INFO
-    sgp4x: INFO
-    http_request: INFO
+# logger:
+#   logs:
+#     component: ERROR
+#     pmsx003: INFO
+#     senseair: DEBUG
+#     sensor: INFO
+#     sgp4x: INFO
+#     http_request: INFO
