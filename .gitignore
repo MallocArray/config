@@ -15,7 +15,6 @@
 !/reference_configs
 !/packages
 !/full_config
-!/generate_full_config.sh
 !.gitignore
 !/fonts/
 !*.yaml

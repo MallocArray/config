@@ -44,7 +44,7 @@ sensor:
    name: "hvac_air_out"
 
 
-# MQ-7 Combustable Gas Sensor
+# MQ-7 Combustible Gas Sensor
 # https://github.com/esphome/feature-requests/issues/159
   # - platform: ads1115
   #   multiplexer: 'A1_GND'

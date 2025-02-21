@@ -2,7 +2,8 @@
 # Instructions: https://esphome.io/guides/getting_started_hassio.html
 esphome:
   name: bedroom-light
-  platform: ESP8266
+
+esp8266:
   board: d1_mini
 
 # Enable logging
