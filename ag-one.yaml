@@ -42,6 +42,7 @@ packages:
   display: !include packages/display_sh1106_single_page.yaml
   # display: !include packages/display_sh1106_multi_page.yaml
   led: !include packages/led.yaml
+  # led_voc: !include packages/led_voc.yaml
   # led_co2: !include packages/led_co2.yaml
   # led_pm25: !include packages/led_pm25.yaml
   led_combo: !include packages/led_combo.yaml
