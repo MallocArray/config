@@ -1,5 +1,5 @@
 substitutions:
-  config_version: 5.1.0
+  config_version: 5.2.0
 
 esphome:
   name: "${name}"
@@ -9,7 +9,7 @@ esphome:
   project:
     name: mallocarray.airgradient
     version: "$config_version"
-  min_version: 2025.2.0
+  min_version: 2025.5.0
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -27,7 +27,7 @@ uart:
   - rx_pin: GPIO0  # Pin 12
     tx_pin: GPIO1  # Pin 13
     baud_rate: 9600
-    id: senseair_s8_uart
+    id: senseair_co2_uart
 
   - rx_pin: GPIO20  # Pin 30 or RX
     tx_pin: GPIO21  # Pin 31 or TX
