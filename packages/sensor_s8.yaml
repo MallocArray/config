@@ -19,7 +19,7 @@ sensor:
 button:
   # https://github.com/esphome/issues/issues/2444
   - platform: template
-    name: SenseAir CO2 calibration
+    name: SenseAir CO2 Calibration
     id: senseair_co2_calibrate_button
     on_press:
       then:
@@ -29,8 +29,8 @@ button:
 
   - platform: template
     # Displays the current ABC interval in the ESPhome logs to verify status
-    name: SenseAir CO2 output calibration interval to log
-    id: senseair_co2_show_calibrate_interval
+    name: SenseAir CO2 Write Calibration Interval To Log
+    id: senseair_co2_abc_get_period
     on_press:
       then:
         - senseair.abc_get_period: senseair_co2
