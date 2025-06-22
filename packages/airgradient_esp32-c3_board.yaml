@@ -19,8 +19,6 @@ esp32:
 # Enable logging
 # https://esphome.io/components/logger.html
 logger:
-  logs:
-    component: ERROR  # Hiding warning messages about component taking a long time https://github.com/esphome/issues/issues/4717
 
 uart:
   # https://esphome.io/components/uart.html#uart
