@@ -6,8 +6,15 @@ substitutions:
   friendly_name: "AG One"
   name_add_mac_suffix: "true"  # Must have quotes around value
 
+# external_components:
+#   - source: github://MallocArray/esphome@sgp4x_raw_2 #@sgp4x_raw
+#     components: [ sgp4x ]
+#     refresh: 0s
 
-
+# external_components:
+#   - source: github://pr#8989
+#     components: [ pmsx003 ]
+#     refresh: 0s
 
 # Enable Home Assistant API
 api:  # Add encryption key as desired
@@ -51,7 +58,7 @@ packages:
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
-  diagnostic: !include packages/diagnostic_esp32.yaml
+  # diagnostic: !include packages/diagnostic_esp32.yaml
 
 binary_sensor:
   - id: !extend config_button
