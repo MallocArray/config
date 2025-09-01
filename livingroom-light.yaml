@@ -9,7 +9,6 @@ esp8266:
 # Enable logging
 logger:
 
-
 # Enable Home Assistant API
 api:
   password: ""
@@ -54,6 +53,7 @@ switch:
     on_turn_on:
       - delay: 250ms
       - switch.turn_off: fan_off
+    disabled_by_default: true
 
   - platform: gpio
     pin: D0
@@ -63,6 +63,7 @@ switch:
     on_turn_on:
       - delay: 250ms
       - switch.turn_off: fan_low
+    disabled_by_default: true
 
   - platform: gpio
     pin: D7
@@ -72,6 +73,7 @@ switch:
     on_turn_on:
       - delay: 250ms
       - switch.turn_off: fan_med
+    disabled_by_default: true
 
   - platform: gpio
     pin: D6
@@ -81,6 +83,7 @@ switch:
     on_turn_on:
       - delay: 250ms
       - switch.turn_off: fan_high
+    disabled_by_default: true
 
   - platform: gpio
     pin: D8  # Confirmed
@@ -90,7 +93,46 @@ switch:
     on_turn_on:
       - delay: 250ms
       - switch.turn_off: top_light
+    disabled_by_default: true
 
+fan:
+  - platform: speed
+    id: living_room_ceiling_fan
+    output: living_room_ceiling_fan_output
+    name: "Living Room Ceiling Fan"
+    speed_count: 3
+
+output:
+  - platform: template
+    id: living_room_ceiling_fan_output
+    type: float
+    write_action:
+      - if:
+          condition:
+            lambda: return ((state == 0));
+          then:
+            # action for off
+            - switch.turn_on: fan_off
+      - if:
+          condition:
+            lambda: return ((state > 0) && (state < 0.4));
+          then:
+            # action for speed 1
+            - switch.turn_on: fan_low
+
+      - if:
+          condition:
+            lambda: return ((state > 0.4) && (state < 0.7));
+          then:
+            # action for speed 2
+            - switch.turn_on: fan_med
+
+      - if:
+          condition:
+            lambda: return ((state > 0.7));
+          then:
+            # action for speed 3
+            - switch.turn_on: fan_high
 
 packages:
   wifi: !include packages/sensor_wifi.yaml
