@@ -33,76 +33,27 @@ wifi:
   ap: {}
 captive_portal:
 
-
-switch:
-  # https://esphome.io/components/switch/gpio.html
+output:
   - platform: gpio
-    pin: D5  # Confirmed
-    name: "Living Room Light"
-    id: light
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: light
-
+    pin: D5
+    id: light_pin
   - platform: gpio
-    pin: D3 # confirmed
-    name: "Living Room Fan Off"
-    id: fan_off
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: fan_off
-    disabled_by_default: true
-
+    pin: D3
+    id: fan_off_pin
   - platform: gpio
     pin: D0
-    name: "Living Room Fan Low"
-    id: fan_low
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: fan_low
-    disabled_by_default: true
-
+    id: fan_low_pin
   - platform: gpio
     pin: D7
-    name: "Living Room Fan Medium"
-    id: fan_med
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: fan_med
-    disabled_by_default: true
-
+    id: fan_med_pin
   - platform: gpio
     pin: D6
-    name: "Living Room Fan High"
-    id: fan_high
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: fan_high
-    disabled_by_default: true
-
+    id: fan_high_pin
   - platform: gpio
-    pin: D8  # Confirmed
-    name: "Living Room Top Light"
-    id: top_light
-    restore_mode: ALWAYS_OFF
-    on_turn_on:
-      - delay: 250ms
-      - switch.turn_off: top_light
-    disabled_by_default: true
+    pin: D8
+    id: top_light_pin
 
-fan:
-  - platform: speed
-    id: living_room_ceiling_fan
-    output: living_room_ceiling_fan_output
-    name: "Living Room Ceiling Fan"
-    speed_count: 3
 
-output:
   - platform: template
     id: living_room_ceiling_fan_output
     type: float
@@ -112,27 +63,159 @@ output:
             lambda: return ((state == 0));
           then:
             # action for off
-            - switch.turn_on: fan_off
+            - button.press: fan_off_button
       - if:
           condition:
             lambda: return ((state > 0) && (state < 0.4));
           then:
             # action for speed 1
-            - switch.turn_on: fan_low
-
+            - button.press: fan_low_button
       - if:
           condition:
             lambda: return ((state > 0.4) && (state < 0.7));
           then:
             # action for speed 2
-            - switch.turn_on: fan_med
-
+            - button.press: fan_med_button
       - if:
           condition:
             lambda: return ((state > 0.7));
           then:
             # action for speed 3
-            - switch.turn_on: fan_high
+            - button.press: fan_high_button
+
+button:
+  - platform: output
+    name: Living Room Light
+    id: light_button
+    output: light_pin
+    duration: 250ms
+  - platform: output
+    name: Living Room Fan Off
+    id: fan_off_button
+    output: fan_off_pin
+    duration: 250ms
+  - platform: output
+    name: Living Room Fan Low
+    id: fan_low_button
+    output: fan_low_pin
+    duration: 250ms
+  - platform: output
+    name: Living Room Fan Medium
+    id: fan_med_button
+    output: fan_med_pin
+    duration: 250ms
+  - platform: output
+    name: Living Room Fan High
+    id: fan_high_button
+    output: fan_high_pin
+    duration: 250ms
+  - platform: output
+    name: Living Room Top Light
+    id: top_light_button
+    output: top_light_pin
+    duration: 250ms
+
+
+
+# switch:
+#   # https://esphome.io/components/switch/gpio.html
+#   - platform: gpio
+#     pin: D5  # Confirmed
+#     name: "Living Room Light"
+#     id: light
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: light
+
+#   - platform: gpio
+#     pin: D3 # confirmed
+#     name: "Living Room Fan Off"
+#     id: fan_off
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: fan_off
+#     disabled_by_default: true
+
+#   - platform: gpio
+#     pin: D0
+#     name: "Living Room Fan Low"
+#     id: fan_low
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: fan_low
+#     disabled_by_default: true
+
+#   - platform: gpio
+#     pin: D7
+#     name: "Living Room Fan Medium"
+#     id: fan_med
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: fan_med
+#     disabled_by_default: true
+
+#   - platform: gpio
+#     pin: D6
+#     name: "Living Room Fan High"
+#     id: fan_high
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: fan_high
+#     disabled_by_default: true
+
+#   - platform: gpio
+#     pin: D8  # Confirmed
+#     name: "Living Room Top Light"
+#     id: top_light
+#     restore_mode: ALWAYS_OFF
+#     on_turn_on:
+#       - delay: 250ms
+#       - switch.turn_off: top_light
+#     disabled_by_default: true
+
+fan:
+  - platform: speed
+    id: living_room_ceiling_fan
+    output: living_room_ceiling_fan_output
+    name: "Living Room Ceiling Fan"
+    speed_count: 3
+
+# output:
+#   - platform: template
+#     id: living_room_ceiling_fan_output
+#     type: float
+#     write_action:
+#       - if:
+#           condition:
+#             lambda: return ((state == 0));
+#           then:
+#             # action for off
+#             - switch.turn_on: fan_off
+#       - if:
+#           condition:
+#             lambda: return ((state > 0) && (state < 0.4));
+#           then:
+#             # action for speed 1
+#             - switch.turn_on: fan_low
+
+#       - if:
+#           condition:
+#             lambda: return ((state > 0.4) && (state < 0.7));
+#           then:
+#             # action for speed 2
+#             - switch.turn_on: fan_med
+
+#       - if:
+#           condition:
+#             lambda: return ((state > 0.7));
+#           then:
+#             # action for speed 3
+#             - switch.turn_on: fan_high
 
 packages:
   wifi: !include packages/sensor_wifi.yaml
