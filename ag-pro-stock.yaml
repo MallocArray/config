@@ -1,17 +1,20 @@
 # AirGradient Pro V3.3 - V4.2
 # https://www.airgradient.com/open-airgradient/instructions/overview/
+# Not so stock now after switching to Lolin C3 Mini board
 
 substitutions:
   name: "airgradient-pro-4-2"
   friendly_name: "AG Pro 4.2"
-  name_add_mac_suffix: "true"  # Must have quotes around value
+  name_add_mac_suffix: "false"  # Must have quotes around value
 
 # Enable Home Assistant API
 api:  # Add encryption key as desired
+  encryption:
+    key: "mtQ1Cv5EZ5edUh66CH+f1vsL/n0reu7LpJsqkiLaagw="
 
 ota:  # Add password as desired
   platform: esphome
-  # password:
+  password: "d8624284979326e4eff14ccc8788217a"
 
 wifi:
   ssid: !secret wifi_ssid
@@ -26,7 +29,7 @@ wifi:
     dns2: 4.2.2.2
 
 packages:
-  board: !include packages/airgradient_d1_mini_board.yaml
+  board: !include packages/airgradient_lolin-c3-mini_board.yaml
   captive_portal: !include packages/captive_portal.yaml
   pm_2.5: !include packages/sensor_pms5003.yaml
   co2: !include packages/sensor_s8.yaml
@@ -37,7 +40,7 @@ packages:
   config_button: !include packages/config_button.yaml
   wifi: !include packages/sensor_wifi.yaml
   uptime: !include packages/sensor_uptime.yaml
-  diagnostic: !include packages/diagnostic_esp8266.yaml
+  diagnostic: !include packages/diagnostic_esp32.yaml
 
 binary_sensor:
   - id: !extend config_button
