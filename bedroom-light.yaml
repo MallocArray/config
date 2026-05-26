@@ -22,6 +22,7 @@ wifi:
   # https://esphome.io/components/wifi.html
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  min_auth_mode: WPA2
   manual_ip:
     static_ip: 192.168.2.227
     gateway: 192.168.2.1
@@ -113,7 +114,7 @@ fan:
 output:
   - platform: template
     id: bedroom_ceiling_fan_output
-    type: float 
+    type: float
     write_action:
       - if:
           condition:
@@ -127,14 +128,14 @@ output:
           then:
             # action for speed 1
             - switch.turn_on: fan_low
-            
+
       - if:
           condition:
             lambda: return ((state > 0.4) && (state < 0.7));
           then:
             # action for speed 2
             - switch.turn_on: fan_med
-            
+
       - if:
           condition:
             lambda: return ((state > 0.7));
