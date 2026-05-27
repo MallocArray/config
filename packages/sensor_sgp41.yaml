@@ -16,10 +16,6 @@ sensor:
       id: nox
       algorithm_tuning:
         learning_time_offset_hours: $nox_learning_time_offset_hours
-    # voc_sraw:
-    #   name: "VOC SRAW"
-    # nox_sraw:
-    #   name: "NOx SRAW"
     compensation:  # Remove this block if no temp/humidity sensor present for compensation
       temperature_source: temp
       humidity_source: humidity
